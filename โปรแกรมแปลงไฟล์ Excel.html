@@ -135,6 +135,9 @@
   table.ed-tbl td{border:1px solid var(--line);padding:4px 6px;vertical-align:middle;}
   table.ed-tbl tr:nth-child(even) td{background:var(--paper-2);}
   .ed-tbl-input{width:100%;border:none;background:#FFFDE7;padding:4px 5px;font-family:'Cordia New',Tahoma,sans-serif;font-size:21px;font-weight:400;color:var(--ink);min-width:60px;}
+  .ed-tbl-input[data-col="dp_no"]{min-width:130px;}
+  .ed-tbl-input[data-col="product"]{min-width:100px;}
+  .ed-tbl-input[data-col="specimen"]{min-width:40px;max-width:50px;}
   .ed-tbl-input:focus{outline:1.5px solid #C8A000;background:#fff;}
   .ed-tbl-lock{color:var(--ink-soft);font-size:11.5px;}
   input[type="date"].ed-tbl-input{color-scheme:light;padding:2px 4px;}
@@ -560,10 +563,10 @@ async function edBuildForm() {
   const find = kw => items.find(it => it.str === kw || it.str.startsWith(kw) || it.str.includes(kw));
   const rowAt = (y, tol=3) => items.filter(it => Math.abs(it.y - y) <= tol).sort((a,b) => a.x - b.x);
 
-  function addHdrCell(key, xPdf, yPdf, wPdf, hPdf, origVal, alignCenter, sPdf) {
+  function addHdrCell(key, xPdf, yPdf, wPdf, hPdf, origVal, alignCenter, sPdf, extra) {
     origVal = (origVal || '').trim();
     const el = $('ef_' + key); if (el) el.value = origVal;
-    ed.cells.push({ key, el, xPdf, yPdf, wPdf, hPdf, sPdf: sPdf || 0, origVal, alignCenter: !!alignCenter });
+    ed.cells.push({ key, el, xPdf, yPdf, wPdf, hPdf, sPdf: sPdf || 0, origVal, alignCenter: !!alignCenter, ...(extra||{}) });
   }
 
   // ── HEADER FIELDS ──────────────────────────────────────────────
@@ -602,9 +605,37 @@ async function edBuildForm() {
     const lbl = find(kw);
     if (!lbl) continue;
     const valItems = rowAt(lbl.y).filter(it => it.x > lbl.x + lbl.w + 1 && it.x < ed.W * 0.50);
-    const txt = valItems.map(it => it.str).join(' ').trim();
-    const sx = valItems.length ? valItems[0].x : lbl.x + lbl.w + 4;
-    addHdrCell(key, sx, lbl.y, ed.W * 0.50 - sx, lbl.h, txt, false, lbl.s);
+    let txt = valItems.map(it => it.str).join(' ').trim();
+    let sx;
+    if (valItems.length) {
+      sx = valItems[0].x;
+    } else {
+      // label item may have extra trailing width — retry with looser x filter
+      const looseItems = rowAt(lbl.y).filter(it =>
+        it !== lbl && it.x > lbl.x + 5 && it.x < ed.W * 0.50
+      );
+      if (looseItems.length) {
+        txt = looseItems.map(it => it.str).join(' ').trim();
+        sx = looseItems[0].x;
+      } else if (lbl.str.length > kw.length) {
+        // label and value merged in same PDF text item
+        txt = lbl.str.slice(kw.length).replace(/^[\s:：]+/, '').trim();
+        const prefixLen = lbl.str.length - txt.length;
+        sx = lbl.x + (prefixLen / lbl.str.length) * lbl.w;
+      } else {
+        sx = lbl.x + lbl.w + 4;
+      }
+    }
+    const extraProps = key === 'customer_name' ? { eraseXShift: 20, textXShift: 22, eraseWFixed: 500, eraseTopExt: 10 } : {};
+    addHdrCell(key, sx, lbl.y, ed.W * 0.50 - sx, lbl.h, txt, false, lbl.s, extraProps);
+  }
+  // Ensure customer_name cell always exists even if label not found in PDF
+  if (!ed.cells.some(c => c.key === 'customer_name')) {
+    const pnCell = ed.cells.find(c => c.key === 'project_name');
+    const fbX = pnCell ? pnCell.xPdf : 120;
+    const fbY = pnCell ? pnCell.yPdf - 14 : ed.H * 0.82;
+    const fbW = pnCell ? pnCell.wPdf : 200;
+    addHdrCell('customer_name', fbX, fbY, fbW, pnCell ? pnCell.hPdf : 10, '', false, pnCell ? pnCell.sPdf : 0);
   }
 
   const certLabel = find('Cert. No') || find('Cert No');
@@ -804,7 +835,8 @@ async function edBuildForm() {
           const xPdf = val.x ?? (b.xStart + 1);
           const wPdf = val.w != null ? val.w + 1 : (b.xEnd - b.xStart - 2);
           const isBE = isDateCol && parseInt((txt.split('/')[2])||'0') > 2500;
-          const cellObj = { key: cellKey, el: null, xPdf, yPdf: rY, wPdf, hPdf: dpItem.h, sPdf: dpItem.s || 0, origVal: txt, alignCenter: !!col.center, isDate: isDateCol, isBE };
+          const colExtra = (col.key === 'dp_no' || col.key === 'product') ? { eraseWExt: 11 } : {};
+          const cellObj = { key: cellKey, el: null, xPdf, yPdf: rY, wPdf, hPdf: dpItem.h, sPdf: dpItem.s || 0, origVal: txt, alignCenter: !!col.center, isDate: isDateCol, isBE, ...colExtra };
           ed.cells.push(cellObj);
           pendingCells.push({ cellObj, iid });
         } else {
@@ -896,26 +928,31 @@ async function edExport() {
       const isTableCell = cell.key.startsWith('r_');
       const paintRow = (text, rowCy, align, lineEraseX, skipFill) => {
         const ex = lineEraseX ?? cx;
-        const clipX = Math.min(ex, cx - 4 * fac) - 1;
-        const ew = (cell.xPdf + cell.wPdf) * fac - clipX;
+        const clipX  = Math.min(ex, cx - 4 * fac) - 1 + (cell.eraseXShift || 0);
+        const ew     = (cell.xPdf + cell.wPdf) * fac - clipX + (cell.eraseWExt || 0);
+        const eraseW = cell.eraseWFixed != null
+          ? cell.eraseWFixed
+          : (cell.xPdf + (cell.eraseWPdf ?? cell.wPdf)) * fac - clipX - (cell.eraseWTrim || 0) + (cell.eraseWExt || 0);
         const vPad = isTableCell ? 0 : 2;
         const hPad = isTableCell ? 0 : 4;
+        const extraTop = cell.eraseTopExt || 0;
         expCtx.save();
         if (!skipFill) {
           expCtx.fillStyle = '#ffffff';
-          expCtx.fillRect(clipX, rowCy - vPad, ew, bh + hPad);
+          expCtx.fillRect(clipX, rowCy - vPad - extraTop, eraseW, bh + hPad + extraTop);
         }
         expCtx.beginPath();
         expCtx.rect(clipX, rowCy - vPad, ew, bh + hPad);
         expCtx.clip();
         expCtx.fillStyle = '#000000';
         expCtx.textBaseline = 'middle';
+        const xShift = isTableCell ? fac : 0;
         if (align === 'center') {
           expCtx.textAlign = 'center';
-          expCtx.fillText(text, cx + cw / 2 - 4 * fac, rowCy + bh / 2);
+          expCtx.fillText(text, cx + cw / 2 - 2 * fac + xShift, rowCy + bh / 2);
         } else {
           expCtx.textAlign = 'left';
-          expCtx.fillText(text, cx + 2 - 4 * fac, rowCy + bh / 2);
+          expCtx.fillText(text, cx + 2 - 2 * fac + xShift + (cell.textXShift || 0), rowCy + bh / 2);
         }
         expCtx.restore();
       };
@@ -939,10 +976,11 @@ async function edExport() {
           const firstCy  = (H - cell.yPdf) * fac - ch * 0.7;
           const lastCy   = (H - (cell.yPdf - (chunks.length - 1) * cell.lineSpacingPdf)) * fac - ch * 0.7;
           const rightEdge = (cell.xPdf + cell.wPdf) * fac;
-          const totalH    = lastCy + bh + 3 - (firstCy - 3);
+          const topPad    = 10;
+          const totalH    = lastCy + bh + 4 - (firstCy - topPad);
           expCtx.fillStyle = '#ffffff';
           // Main rect: starts 4 PDF units left of cx to not clip new text — preserves กรุณาส่ง label
-          expCtx.fillRect(cx - 4 * fac - 1, firstCy - 3, rightEdge - cx + 4 * fac + 2, totalH);
+          expCtx.fillRect(cx - 4 * fac - 1, firstCy - topPad, rightEdge - cx + 4 * fac + 2, totalH);
           // Extra rect: extend left for line 2+ to erase old address text left of cx
           if (chunks.length > 1 && eraseStartX < cx) {
             const secondCy = (H - (cell.yPdf - cell.lineSpacingPdf)) * fac - ch * 0.7;

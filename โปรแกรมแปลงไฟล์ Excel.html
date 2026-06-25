@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QC02 Tools | แปลงไฟล์และแก้ไขใบรับรอง</title>
+<style>
+  :root{
+    --bg:#EAE6DA;--paper:#FBFAF5;--paper-2:#F3EFE4;
+    --ink:#23211C;--ink-soft:#6B6657;
+    --line:#D9D2BF;--line-strong:#B9B19A;
+    --blue:#2B6CA3;--blue-deep:#1F4E78;--blue-pale:#E3ECF3;
+    --amber:#A8761E;--amber-pale:#F3E7CC;
+    --red:#A8412E;--red-pale:#F5DEDA;
+    --teal:#2E7D6B;--teal-pale:#DDEEE9;
+    --mono:'Cascadia Mono','Consolas','SFMono-Regular',ui-monospace,Menlo,monospace;
+    --sans:Tahoma,'Leelawadee UI','Noto Sans Thai','Segoe UI',sans-serif;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(circle at 1px 1px,rgba(0,0,0,.05) 1px,transparent 0) 0 0/22px 22px,var(--bg);
+    color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    min-height:100vh;padding:32px 18px 60px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+  .hdr{display:flex;align-items:center;gap:16px;margin-bottom:8px;}
+  .hdr svg{flex:0 0 auto;}
+  .hdr h1{font-size:21px;letter-spacing:.2px;margin:0;color:var(--blue-deep);font-weight:700;}
+  .hdr .tag{font-family:var(--mono);font-size:11px;color:var(--ink-soft);border:1px solid var(--line-strong);border-radius:99px;padding:2px 9px;margin-left:6px;letter-spacing:.4px;}
+  .sub{color:var(--ink-soft);font-size:13.5px;margin:4px 0 20px;line-height:1.6;max-width:680px;}
+  .sub b{color:var(--ink);}
+
+  /* Tabs */
+  .tab-nav{display:flex;gap:0;border-bottom:2px solid var(--line);margin-bottom:24px;}
+  .tab-btn{font-family:var(--sans);font-size:13px;font-weight:600;padding:10px 22px;border:none;background:transparent;color:var(--ink-soft);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:7px;transition:color .15s,border-color .15s;}
+  .tab-btn.active{color:var(--blue-deep);border-bottom-color:var(--blue-deep);}
+  .tab-btn:hover:not(.active){color:var(--ink);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  /* Card */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:0 1px 0 rgba(0,0,0,.02);position:relative;}
+  .card-title{font-size:11.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--blue-deep);margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .card-title::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  /* Dropzone */
+  .dz{display:block;border:1.5px dashed var(--line-strong);border-radius:var(--radius);padding:38px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;position:relative;}
+  .dz:hover,.dz.drag{border-color:var(--blue);background:var(--blue-pale);}
+  .dz svg{margin-bottom:10px;}
+  .dz .t1{font-size:14.5px;font-weight:600;color:var(--ink);}
+  .dz .t2{font-size:12.5px;color:var(--ink-soft);margin-top:4px;}
+  .dz input{display:none;}
+  .corner{position:absolute;width:10px;height:10px;border-color:var(--line-strong);opacity:.8;}
+  .corner.tl{top:8px;left:8px;border-top:1.5px solid;border-left:1.5px solid;}
+  .corner.tr{top:8px;right:8px;border-top:1.5px solid;border-right:1.5px solid;}
+  .corner.bl{bottom:8px;left:8px;border-bottom:1.5px solid;border-left:1.5px solid;}
+  .corner.br{bottom:8px;right:8px;border-bottom:1.5px solid;border-right:1.5px solid;}
+
+  .file-chip{display:flex;align-items:center;gap:12px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-top:14px;}
+  .file-chip .ic{flex:0 0 auto;color:var(--blue-deep);}
+  .file-chip .name{font-weight:600;font-size:13.5px;word-break:break-all;}
+  .file-chip .meta{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:2px;}
+  .file-chip .x{margin-left:auto;cursor:pointer;color:var(--ink-soft);font-size:18px;line-height:1;border:none;background:none;padding:4px;}
+  .file-chip .x:hover{color:var(--red);}
+
+  .actions{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;}
+  .btn{font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:var(--radius);padding:10px 18px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:8px;transition:filter .1s,transform .05s;}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--blue-deep);color:#fff;}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:disabled{background:#B7BEC6;cursor:not-allowed;filter:none;}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border-color:var(--line-strong);}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--ink-soft);}
+  .btn-download{background:var(--teal);color:#fff;}
+  .btn-download:hover{filter:brightness(1.08);}
+
+  /* Steps / Progress */
+  .steps{display:flex;align-items:center;margin:6px 0 4px;}
+  .step{display:flex;align-items:center;gap:9px;flex:1;}
+  .step .dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--ink-soft);flex:0 0 auto;background:var(--paper);transition:all .15s;}
+  .step .lbl{font-size:12.5px;color:var(--ink-soft);transition:color .15s;}
+  .step .ln{height:1.5px;background:var(--line);flex:1;margin:0 6px;}
+  .step:last-child .ln{display:none;}
+  .step.active .dot{border-color:var(--blue);color:var(--blue);background:var(--blue-pale);}
+  .step.active .lbl{color:var(--blue-deep);font-weight:600;}
+  .step.done .dot{border-color:var(--teal);background:var(--teal);color:#fff;}
+  .step.done .lbl{color:var(--teal);}
+  .step.done .ln{background:var(--teal);}
+  .prog-wrap{margin-top:14px;}
+  .prog-bar{height:5px;background:var(--paper-2);border-radius:99px;overflow:hidden;border:1px solid var(--line);}
+  .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--blue-deep));transition:width .2s;}
+  .prog-txt{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:6px;}
+
+  /* Results (Tab 1) */
+  .stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;}
+  .stat{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;flex:1;min-width:130px;}
+  .stat .num{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--blue-deep);line-height:1;}
+  .stat .lbl{font-size:11.5px;color:var(--ink-soft);margin-top:6px;}
+  .stat.warn .num{color:var(--amber);}
+  .stat.warn{background:var(--amber-pale);border-color:#E3CD9A;}
+  .issues{margin-top:14px;border:1px solid #E3CD9A;background:var(--amber-pale);border-radius:var(--radius);padding:12px 14px;font-size:12.5px;color:#6B4E12;}
+  .issues summary{cursor:pointer;font-weight:600;}
+  .issues ul{margin:8px 0 0;padding-left:18px;max-height:160px;overflow:auto;font-family:var(--mono);font-size:11px;}
+  .tbl-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+  .tbl-meta .note{font-size:12px;color:var(--ink-soft);}
+  .tbl-scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius);}
+  table.prev{border-collapse:collapse;width:100%;font-size:11.5px;font-family:var(--mono);white-space:nowrap;}
+  table.prev th{position:sticky;top:0;background:var(--blue-deep);color:#fff;font-family:var(--sans);font-weight:600;font-size:11px;padding:8px 10px;text-align:left;border-right:1px solid rgba(255,255,255,.12);z-index:1;}
+  table.prev td{padding:6px 10px;border-bottom:1px solid var(--line);border-right:1px solid #EFEBDD;}
+  table.prev tr:nth-child(even) td{background:var(--paper-2);}
+  table.prev tr.fail td{background:var(--red-pale)!important;}
+  table.prev tr:hover td{background:var(--blue-pale)!important;}
+  .download-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line);}
+  .stamp{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--teal);border:1.5px solid var(--teal);border-radius:var(--radius);padding:6px 12px;letter-spacing:.5px;transform:rotate(-2deg);}
+
+  /* ── TAB 2: Form Editor ── */
+  .ed-legend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);margin-bottom:14px;}
+  .ed-legend-dot{width:14px;height:14px;border-radius:2px;background:#FFFDE7;border:1.5px solid #D4AA00;flex:0 0 auto;}
+  .ed-actions{display:flex;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:10px;}
+  .ed-form-section{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;}
+  .ed-form-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .ed-form-row:last-child{margin-bottom:0;}
+  .ed-form-row label{width:130px;flex:0 0 130px;font-size:12.5px;font-weight:600;color:var(--ink-soft);text-align:right;}
+  .ed-input-edit{flex:1;padding:6px 10px;border:1.5px solid #D4AA00;border-radius:var(--radius);background:#FFFDE7;font-family:'Cordia New',Tahoma,sans-serif;font-size:24px;font-weight:400;color:var(--ink);}
+  .ed-input-edit:focus{outline:none;border-color:#C8A000;background:#fff;}
+  textarea.ed-input-edit{resize:vertical;min-height:52px;line-height:1.6;}
+  .ed-form-row.top{align-items:flex-start;}
+  .ed-form-row.top label{padding-top:8px;}
+  table.ed-tbl{border-collapse:collapse;width:100%;font-size:14px;font-family:'Cordia New',Tahoma,sans-serif;font-weight:400;}
+  table.ed-tbl th{background:var(--blue-deep);color:#fff;padding:7px 8px;font-size:11px;font-weight:600;white-space:nowrap;border-right:1px solid rgba(255,255,255,.15);text-align:center;}
+  table.ed-tbl td{border:1px solid var(--line);padding:4px 6px;vertical-align:middle;}
+  table.ed-tbl tr:nth-child(even) td{background:var(--paper-2);}
+  .ed-tbl-input{width:100%;border:none;background:#FFFDE7;padding:4px 5px;font-family:'Cordia New',Tahoma,sans-serif;font-size:21px;font-weight:400;color:var(--ink);min-width:60px;}
+  .ed-tbl-input:focus{outline:1.5px solid #C8A000;background:#fff;}
+  .ed-tbl-lock{color:var(--ink-soft);font-size:11.5px;}
+  input[type="date"].ed-tbl-input{color-scheme:light;padding:2px 4px;}
+  .ed-tbl-auto{background:#EBF5FB!important;color:var(--blue-deep);}
+
+  footer{margin-top:30px;text-align:center;color:var(--ink-soft);font-size:11.5px;line-height:1.8;}
+  footer code{font-family:var(--mono);background:var(--paper-2);padding:1px 5px;border-radius:3px;}
+  .hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+      <rect x="9" y="5" width="16" height="22" rx="1.5" stroke="#1F4E78" stroke-width="1.6"/>
+      <ellipse cx="17" cy="5" rx="8" ry="2.6" stroke="#1F4E78" stroke-width="1.6"/>
+      <path d="M9 27 Q17 30 25 27" stroke="#1F4E78" stroke-width="1.6"/>
+      <path d="M14 13 L20 19 M20 13 L14 19" stroke="#2B6CA3" stroke-width="1.4"/>
+    </svg>
+    <div><h1>QC Tools <span class="tag">รันในเบราว์เซอร์ทั้งหมด</span></h1></div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="tab-convert">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      แปลงไฟล์ QC02 → Excel
+    </button>
+    <button class="tab-btn" data-tab="tab-editor">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      แก้ไขใบรับรอง CPAC
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       TAB 1 — QC02 → Excel (ไม่แตะ)
+       ══════════════════════════════════════════════ -->
+  <div id="tab-convert" class="tab-panel active">
+    <p class="sub">แปลง <b>รายงานบันทึกข้อมูลหลังการทดสอบก้อนปูน (QC02)</b> จากไฟล์ PDF ให้เป็นไฟล์ Excel โดยอัตโนมัติ
+    คงข้อมูลและหัวข้อตารางตามต้นฉบับทุกคอลัมน์ — ใช้ได้กับรายงานหลายหน้า ทั้งก้อนตัวอย่างชนิด CYLINDER และ CUBE</p>
+
+    <div class="card" id="uploadCard">
+      <p class="card-title">1 · เลือกไฟล์ PDF</p>
+      <label class="dz" id="dz" for="fileInput">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8a8470" stroke-width="1.5">
+          <path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/>
+        </svg>
+        <div class="t1">ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
+        <div class="t2">รองรับไฟล์รายงาน QC02 จากระบบทดสอบก้อนปูน (.pdf)</div>
+        <input type="file" id="fileInput" accept="application/pdf,.pdf">
+      </label>
+      <div class="file-chip hidden" id="fileChip">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+        <div><div class="name" id="fileName"></div><div class="meta" id="fileMeta"></div></div>
+        <button class="x" id="clearBtn" title="ลบไฟล์">×</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="convertBtn" disabled>แปลงไฟล์เป็น Excel</button>
+        <span class="prog-txt" id="quickStatus"></span>
+      </div>
+      <div class="prog-wrap hidden" id="progWrap">
+        <div class="steps">
+          <div class="step" data-step="1"><div class="dot">1</div><div class="lbl">อ่านไฟล์ PDF</div><div class="ln"></div></div>
+          <div class="step" data-step="2"><div class="dot">2</div><div class="lbl">แยกข้อมูลตาราง</div><div class="ln"></div></div>
+          <div class="step" data-step="3"><div class="dot">3</div><div class="lbl">จัดรูปแบบ Excel</div></div>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        <div class="prog-txt" id="progTxt">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <p class="card-title">2 · ผลการแปลง</p>
+      <div class="stat-row" id="statRow"></div>
+      <div class="issues hidden" id="issuesBox">
+        <details><summary id="issuesSummary"></summary><ul id="issuesList"></ul></details>
+      </div>
+      <div class="download-bar">
+        <span class="stamp">✓ ตรวจสอบรูปแบบแล้ว — ดูตัวอย่างด้านล่างก่อนดาวน์โหลด</span>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost" id="resetBtn">แปลงไฟล์ใหม่</button>
+          <button class="btn btn-download" id="downloadBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+            ดาวน์โหลดไฟล์ Excel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="previewCard">
+      <p class="card-title">3 · ตัวอย่างข้อมูล</p>
+      <div class="tbl-meta">
+        <span class="note" id="previewNote"></span>
+        <button class="btn btn-ghost" id="toggleAllBtn" style="padding:6px 12px;font-size:12px;">แสดงทั้งหมด</button>
+      </div>
+      <div class="tbl-scroll"><table class="prev" id="prevTable"></table></div>
+    </div>
+  </div><!-- /tab-convert -->
+
+  <!-- ══════════════════════════════════════════════
+       TAB 2 — CPAC Certificate Editor
+       ══════════════════════════════════════════════ -->
+  <div id="tab-editor" class="tab-panel">
+    <p class="sub">อัปโหลดใบรับรอง CPAC (F-10-029) — ฟอร์มจะแสดงแบบเต็ม <b style="color:#8B6200;">ช่องสีเหลือง</b>คลิกเพื่อแก้ไข ช่องอื่นล็อกทั้งหมด</p>
+
+    <div class="card" id="edUploadCard">
+      <p class="card-title">1 · อัปโหลดใบรับรอง PDF</p>
+      <label class="dz" id="edDz" for="edFileInput">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8a8470" stroke-width="1.5">
+          <path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/>
+        </svg>
+        <div class="t1">ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
+        <div class="t2">รองรับใบรับรองผลทดสอบ CPAC F-10-029 (.pdf)</div>
+        <input type="file" id="edFileInput" accept="application/pdf,.pdf">
+      </label>
+      <div class="file-chip hidden" id="edFileChip">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+        <div><div class="name" id="edFileName"></div><div class="meta" id="edFileMeta"></div></div>
+        <button class="x" id="edClearBtn" title="ลบไฟล์">×</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="edLoadBtn" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+          โหลดและแสดงฟอร์ม
+        </button>
+        <span class="prog-txt" id="edStatus"></span>
+      </div>
+    </div>
+
+    <div class="card hidden" id="edEditorCard">
+      <p class="card-title">2 · แก้ไขข้อมูล</p>
+      <div class="ed-legend">
+        <span class="ed-legend-dot"></span>
+        <span>ช่องสีเหลือง = แก้ไขได้ &nbsp;|&nbsp; ข้อความสีเทา = ล็อก (ข้อมูลจาก PDF)</span>
+      </div>
+      <div class="ed-form-section">
+        <div class="ed-form-row top"><label>กรุณาส่ง / ที่อยู่</label><textarea class="ed-input-edit" id="ef_recipient" rows="2" placeholder="บรรทัด 1 = กรุณาส่ง, บรรทัด 2 = ที่อยู่"></textarea></div>
+        <div class="ed-form-row"><label>Project Name</label><input type="text" class="ed-input-edit" id="ef_project_name"></div>
+        <div class="ed-form-row"><label>Customer Name</label><input type="text" class="ed-input-edit" id="ef_customer_name"></div>
+        <div class="ed-form-row"><label>Cert. No</label><input type="text" class="ed-input-edit" id="ef_cert_no"></div>
+        <div class="ed-form-row"><label>(G4)</label><input type="text" class="ed-input-edit" id="ef_g4"></div>
+      </div>
+      <div id="edTableSection" style="overflow-x:auto;margin-top:8px;"></div>
+      <div class="ed-actions">
+        <button class="btn btn-ghost" id="edResetBtn">อัปโหลดใหม่</button>
+        <button class="btn btn-download" id="edExportBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+          ดาวน์โหลด PDF
+        </button>
+      </div>
+    </div>
+  </div><!-- /tab-editor -->
+
+  <footer>
+    ทุกขั้นตอนประมวลผลในเบราว์เซอร์ของคุณเท่านั้น — <b>ไม่มีการอัปโหลดไฟล์ขึ้นเซิร์ฟเวอร์ใดๆ</b><br>
+    QC02 Parser · CPAC F-10-029 Overlay Editor · พัฒนาโดย Claude
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+/* =========================================================
+   TAB SWITCHING
+   ========================================================= */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* =========================================================
+   QC02 Parser  (Tab 1 — unchanged)
+   ========================================================= */
+const QC02Parser = (function () {
+  'use strict';
+  const THAI_RE = /[฀-๿]/;
+  const DATE_RE = /^\d{1,2}\/\d{1,2}\/\d{2,4}$/;
+  const SIZE_RE = /^\d+[xX]\d+([xX]\d+)?$/;
+  const INT_RE  = /^\d+$/;
+  const DEC_RE  = /^\d+\.\d+$/;
+
+  const FIELD_KEYS = ['No.','ประเภทก้อนปูน','ลูกค้า','หน่วยงาน','เลขดีพี','โรงงาน','รหัสสินค้า',
+    'เลขก้อนปูน','วันที่หล่อ','อายุ','ค่ายุบตัว(ซม.)','ขนาดก้อนปูน(มม.)','น้ำหนัก(kg)',
+    'kN(Max)','น้ำหนักกด(kN)','กำลังอัด(ksc)','เครื่องกด','ผ่าน','การแตก','หมายเหตุ'];
+
+  function groupRows(items,yTol){
+    yTol=yTol||2.0;const buckets=[];
+    const sorted=items.slice().sort((a,b)=>b.y-a.y);
+    for(const it of sorted){let bucket=null;for(const b of buckets){if(Math.abs(b.y-it.y)<=yTol){bucket=b;break;}}if(!bucket){bucket={y:it.y,items:[]};buckets.push(bucket);}bucket.items.push(it);}
+    for(const b of buckets)b.items.sort((a,c)=>a.x-c.x);
+    buckets.sort((a,b)=>b.y-a.y);return buckets;
+  }
+  function tokensFromItemsDirect(ri){const t=[];for(const it of ri){const p=it.str.trim().split(/\s+/).filter(Boolean);for(const x of p)t.push(x);}return t;}
+  function tokensFromItemsAdaptive(ri){
+    if(ri.length<2)return tokensFromItemsDirect(ri);
+    const gaps=[];for(let k=1;k<ri.length;k++){const pe=ri[k-1].x+(ri[k-1].width||0);gaps.push(Math.max(0,ri[k].x-pe));}
+    const sg=gaps.slice().sort((a,b)=>a-b);const med=sg[Math.floor(sg.length/2)]||1;const thr=Math.max(0.6,med*0.9);
+    let s='',pe=null;for(const it of ri){if(pe!==null&&(it.x-pe)>thr)s+=' ';s+=it.str;pe=it.x+(it.width||0);}
+    return s.trim().split(/\s+/).filter(Boolean);
+  }
+  function rowTokens(ri){const d=tokensFromItemsDirect(ri);if(d.length>34&&ri.length>34)return tokensFromItemsAdaptive(ri);return d;}
+  function findSpecType(rows){for(const row of rows){const t=rowTokens(row.items);if(t[0]==='ชนิดก้อนปูน'){const i=t.indexOf(':');const s=i>=0?i+1:1;return t.slice(s,s+3).join(' ');}}return null;}
+  function parseDataRow(toks,expectedNo){
+    const first=toks[0];const m=/^(\d+)(.*)$/.exec(first);if(!m)return{record:null,warn:null,consumedNo:false};
+    const numStr=m[1],leftover=m[2];let rest=toks.slice(1),rowNo;
+    if(numStr===String(expectedNo)){rowNo=expectedNo;if(leftover)rest=[leftover].concat(rest);}
+    else if(numStr.indexOf(String(expectedNo))===0&&numStr.length>String(expectedNo).length){rowNo=expectedNo;rest=[(numStr.slice(String(expectedNo).length)+leftover)].concat(rest);}
+    else return{record:null,warn:null,consumedNo:false};
+    if(rest.length<5)return{record:null,warn:{no:rowNo,reason:'แถวสั้นผิดปกติ',toks},consumedNo:true,rowNo};
+    const customer=rest[0];let i=1;const unitTokens=[];
+    while(i<rest.length&&THAI_RE.test(rest[i])){unitTokens.push(rest[i]);i++;}
+    if(i>=rest.length)return{record:null,warn:{no:rowNo,reason:'หาเลขดีพีไม่พบ',toks},consumedNo:true,rowNo};
+    const dpNo=rest[i];i++;
+    let dateIdx=-1;for(let j=i;j<rest.length;j++){if(DATE_RE.test(rest[j])){dateIdx=j;break;}}
+    if(dateIdx===-1||dateIdx-i<4)return{record:null,warn:{no:rowNo,reason:'หาวันที่หล่อไม่พบ',toks},consumedNo:true,rowNo};
+    const factory=rest.slice(i,dateIdx-4).join(' ');
+    const dp10=rest[dateIdx-4],plantCode=rest[dateIdx-3],mixCode=rest[dateIdx-2];
+    const specimenNo=rest[dateIdx-1],castDate=rest[dateIdx];
+    const age=rest[dateIdx+1]||'',slump=rest[dateIdx+2]||'',size=rest[dateIdx+3]||'';
+    const tail=rest.slice(dateIdx+4);
+    let sizeWarn=null;
+    if(size&&!SIZE_RE.test(size))sizeWarn={no:rowNo,reason:'รูปแบบขนาดก้อนปูนผิดปกติ: '+size,toks};
+    if(tail.length===0)return{record:null,warn:{no:rowNo,reason:'ไม่มีข้อมูลผลทดสอบ',toks},consumedNo:true,rowNo};
+    const weight=tail[0];let j=1;const numericBlock=[];
+    while(j<tail.length&&(DEC_RE.test(tail[j])||INT_RE.test(tail[j]))){numericBlock.push(tail[j]);j++;}
+    const remainder=tail.slice(j);
+    let knMax='',loadKn='',ksc='',machine='',decs=numericBlock;
+    if(numericBlock.length>=2){machine=numericBlock[numericBlock.length-1];ksc=numericBlock[numericBlock.length-2];decs=numericBlock.slice(0,-2);}
+    if(decs.length===2){knMax=decs[0];loadKn=decs[1];}else if(decs.length===1){loadKn=decs[0];}else if(decs.length>2){knMax=decs[decs.length-2];loadKn=decs[decs.length-1];}
+    let rem=remainder.slice(),passed='',crack='';
+    if(rem.length&&(rem[0]==='P'||rem[0]==='F')){passed=rem[0];rem=rem.slice(1);}
+    if(rem.length&&(rem[0]==='N'||rem[0]==='S')){crack=rem[0];rem=rem.slice(1);}
+    const remark=rem.join(' ');
+    const record={'No.':rowNo,'ประเภทก้อนปูน':null,'ลูกค้า':(customer+' '+unitTokens.join(' ')).trim(),'หน่วยงาน':(dpNo+' '+factory).trim(),'เลขดีพี':dp10||'','โรงงาน':plantCode||'','รหัสสินค้า':mixCode||'','เลขก้อนปูน':specimenNo||'','วันที่หล่อ':castDate||'','อายุ':age,'ค่ายุบตัว(ซม.)':slump,'ขนาดก้อนปูน(มม.)':size,'น้ำหนัก(kg)':weight,'kN(Max)':knMax,'น้ำหนักกด(kN)':loadKn,'กำลังอัด(ksc)':ksc,'เครื่องกด':machine,'ผ่าน':passed,'การแตก':crack,'หมายเหตุ':remark};
+    return{record,warn:sizeWarn,consumedNo:true,rowNo};
+  }
+  function parsePage(items,counterState){
+    const rows=groupRows(items);const specType=findSpecType(rows);const records=[],issues=[];
+    for(const row of rows){const toks=rowTokens(row.items);if(!toks.length||!/^\d/.test(toks[0]))continue;const expected=counterState.value+1;const{record,warn,consumedNo,rowNo}=parseDataRow(toks,expected);if(!consumedNo)continue;counterState.value=rowNo;if(warn)issues.push(warn);if(record){record['ประเภทก้อนปูน']=specType;records.push(record);}}
+    return{records,issues,specType};
+  }
+  function parseDocument(pagesItems,onPage){
+    const counterState={value:0};const allRecords=[],allIssues=[];
+    pagesItems.forEach((items,pageIdx)=>{const{records,issues}=parsePage(items,counterState);records.forEach(r=>{r._page=pageIdx+1;});issues.forEach(w=>{w.page=pageIdx+1;});allRecords.push(...records);allIssues.push(...issues);if(onPage)onPage(pageIdx+1,pagesItems.length);});
+    return{records:allRecords,issues:allIssues,fieldKeys:FIELD_KEYS};
+  }
+  return{parseDocument,FIELD_KEYS};
+})();
+
+/* =========================================================
+   QC02 UI — Tab 1 (unchanged)
+   ========================================================= */
+const DISPLAY_HEADERS=['No.','ประเภทก้อนปูน','ลูกค้า','หน่วยงาน','เลขดีพี','โรงงาน','รหัสสินค้า','เลขก้อนปูน','วันที่หล่อ','อายุ','ค่ายุบตัว (ซม.)','ขนาดก้อนปูน (มม.)','น้ำหนัก (kg)','kN (Max)','น้ำหนักกด (kN)','กำลังอัด (ksc)','เครื่องกด','ผ่าน','การแตก','หมายเหตุ'];
+let state={file:null,records:[],issues:[],previewAll:false};
+const $=id=>document.getElementById(id);
+const dz=$('dz'),fileInput=$('fileInput'),fileChip=$('fileChip'),fileName=$('fileName'),fileMeta=$('fileMeta'),clearBtn=$('clearBtn'),convertBtn=$('convertBtn'),progWrap=$('progWrap'),progFill=$('progFill'),progTxt=$('progTxt'),quickStatus=$('quickStatus'),resultCard=$('resultCard'),statRow=$('statRow'),issuesBox=$('issuesBox'),issuesSummary=$('issuesSummary'),issuesList=$('issuesList'),downloadBtn=$('downloadBtn'),resetBtn=$('resetBtn'),previewCard=$('previewCard'),previewNote=$('previewNote'),prevTable=$('prevTable'),toggleAllBtn=$('toggleAllBtn');
+try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}catch(e){}
+function fmtBytes(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB';}
+function setStep(n,doneUpTo){document.querySelectorAll('.step').forEach(el=>{const s=parseInt(el.dataset.step,10);el.classList.toggle('active',s===n);el.classList.toggle('done',s<n||(doneUpTo&&s<=doneUpTo));});}
+function pickFile(f){if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){alert('กรุณาเลือกไฟล์ PDF เท่านั้น');return;}state.file=f;fileName.textContent=f.name;fileMeta.textContent=fmtBytes(f.size);fileChip.classList.remove('hidden');convertBtn.disabled=false;resultCard.classList.add('hidden');previewCard.classList.add('hidden');progWrap.classList.add('hidden');quickStatus.textContent='';}
+fileInput.addEventListener('change',e=>pickFile(e.target.files[0]));
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
+dz.addEventListener('drop',e=>pickFile(e.dataTransfer.files[0]));
+clearBtn.addEventListener('click',e=>{e.stopPropagation();state.file=null;fileInput.value='';fileChip.classList.add('hidden');convertBtn.disabled=true;});
+resetBtn.addEventListener('click',()=>{state={file:null,records:[],issues:[],previewAll:false};fileInput.value='';fileChip.classList.add('hidden');convertBtn.disabled=true;resultCard.classList.add('hidden');previewCard.classList.add('hidden');progWrap.classList.add('hidden');quickStatus.textContent='';});
+async function extractPagesItems(file,onProgress){const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;const pagesItems=[];for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const tc=await page.getTextContent();const items=tc.items.filter(it=>it.str&&it.str.length).map(it=>({str:it.str,x:it.transform[4],y:it.transform[5],width:it.width,height:it.height}));pagesItems.push(items);onProgress(p,pdf.numPages);}return pagesItems;}
+convertBtn.addEventListener('click',async()=>{
+  if(!state.file)return;convertBtn.disabled=true;progWrap.classList.remove('hidden');resultCard.classList.add('hidden');previewCard.classList.add('hidden');setStep(1);progFill.style.width='4%';progTxt.textContent='กำลังเปิดไฟล์ PDF…';
+  try{if(typeof pdfjsLib==='undefined')throw new Error('โหลดไลบรารีอ่าน PDF ไม่สำเร็จ');
+    const pagesItems=await extractPagesItems(state.file,(p,total)=>{const pct=4+(p/total)*46;progFill.style.width=pct+'%';progTxt.textContent=`กำลังอ่านหน้า ${p} / ${total}`;});
+    setStep(2);progFill.style.width='55%';progTxt.textContent='กำลังแยกข้อมูลตาราง…';await new Promise(r=>setTimeout(r,30));
+    const{records,issues}=QC02Parser.parseDocument(pagesItems);state.records=records;state.issues=issues;
+    progFill.style.width='85%';setStep(3);progTxt.textContent='เตรียมตัวอย่างข้อมูล…';await new Promise(r=>setTimeout(r,30));
+    renderResults();progFill.style.width='100%';progTxt.textContent=`เสร็จสิ้น — แยกข้อมูลได้ ${records.length} แถว`;setStep(4,3);
+  }catch(err){console.error(err);progTxt.textContent='';progWrap.classList.add('hidden');alert('เกิดข้อผิดพลาด: '+err.message);}
+  finally{convertBtn.disabled=false;}
+});
+function renderResults(){
+  const{records,issues}=state;const typeCounts={};records.forEach(r=>{const t=r['ประเภทก้อนปูน']||'ไม่ระบุ';typeCounts[t]=(typeCounts[t]||0)+1;});
+  const failCount=records.filter(r=>r['ผ่าน']==='F').length;const crackCount=records.filter(r=>r['การแตก']==='S').length;
+  statRow.innerHTML='';const addStat=(num,lbl,warn)=>{const d=document.createElement('div');d.className='stat'+(warn?' warn':'');d.innerHTML=`<div class="num">${num}</div><div class="lbl">${lbl}</div>`;statRow.appendChild(d);};
+  addStat(records.length,'แถวข้อมูลทั้งหมด');Object.keys(typeCounts).forEach(t=>addStat(typeCounts[t],t));
+  if(failCount)addStat(failCount,'ผ่าน = F (ไม่ผ่านเกณฑ์)',true);if(crackCount)addStat(crackCount,'การแตก = S',true);
+  if(issues.length){issuesBox.classList.remove('hidden');issuesSummary.textContent=`⚠ พบ ${issues.length} แถวที่ควรตรวจสอบ`;issuesList.innerHTML=issues.slice(0,200).map(w=>`<li>หน้า ${w.page}, แถวเลข ${w.no}: ${w.reason}</li>`).join('');}else{issuesBox.classList.add('hidden');}
+  resultCard.classList.remove('hidden');previewCard.classList.remove('hidden');state.previewAll=false;toggleAllBtn.textContent='แสดงทั้งหมด';renderPreviewTable();
+}
+function renderPreviewTable(){
+  const{records}=state;const limit=state.previewAll?records.length:Math.min(60,records.length);
+  previewNote.textContent=state.previewAll?`แสดงทั้งหมด ${records.length} แถว`:`แสดง ${limit} แถวแรกจากทั้งหมด ${records.length} แถว`;
+  let html='<thead><tr>'+DISPLAY_HEADERS.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>';
+  for(let i=0;i<limit;i++){const r=records[i];const isFail=r['ผ่าน']==='F'||r['การแตก']==='S';html+=`<tr class="${isFail?'fail':''}">`+QC02Parser.FIELD_KEYS.map(k=>`<td>${(r[k]??'').toString().replace(/</g,'&lt;')}</td>`).join('')+'</tr>';}
+  html+='</tbody>';prevTable.innerHTML=html;
+}
+toggleAllBtn.addEventListener('click',()=>{state.previewAll=!state.previewAll;toggleAllBtn.textContent=state.previewAll?'แสดงเฉพาะ 60 แถวแรก':'แสดงทั้งหมด';renderPreviewTable();});
+function parseThaiDate(s){const m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(s||'');if(!m)return null;let yy=parseInt(m[3],10);if(yy<100)yy+=2000;return new Date(yy,parseInt(m[2],10)-1,parseInt(m[1],10));}
+function toNum(s,isInt){if(s===''||s===null||s===undefined)return null;const n=Number(s);if(Number.isNaN(n))return s;return isInt?Math.round(n):n;}
+downloadBtn.addEventListener('click',async()=>{
+  downloadBtn.disabled=true;const origHtml=downloadBtn.innerHTML;downloadBtn.innerHTML='กำลังสร้างไฟล์…';
+  try{if(typeof ExcelJS==='undefined')throw new Error('โหลดไลบรารีสร้าง Excel ไม่สำเร็จ');
+    const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('ผลทดสอบก้อนปูน');
+    ws.mergeCells('A1:T1');const title=ws.getCell('A1');title.value='รายงานบันทึกข้อมูลหลังการทดสอบก้อนปูน (QC02)';title.font={name:'Tahoma',size:13,bold:true,color:{argb:'FFFFFFFF'}};title.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F4E78'}};title.alignment={horizontal:'center',vertical:'middle'};ws.getRow(1).height=24;
+    ws.mergeCells('A2:T2');const sub=ws.getCell('A2');sub.value=`ไฟล์ต้นฉบับ: ${state.file?state.file.name:''}  |  แปลงเมื่อ ${new Date().toLocaleString('th-TH')}`;sub.font={name:'Tahoma',size:10,italic:true,color:{argb:'FF1F4E78'}};sub.alignment={horizontal:'center'};ws.getRow(2).height=16;
+    const headerRow=4;DISPLAY_HEADERS.forEach((h,idx)=>{const c=ws.getCell(headerRow,idx+1);c.value=h;c.font={name:'Tahoma',size:10,bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF2E75B6'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};});ws.getRow(headerRow).height=28;
+    const thin={style:'thin',color:{argb:'FFB7B7B7'}};const border={top:thin,left:thin,bottom:thin,right:thin};const centerCols=new Set([1,8,9,10,11,12,13,14,15,16,17,18,19]);
+    let r=headerRow+1;
+    for(const rec of state.records){
+      const rowVals=[rec['No.'],rec['ประเภทก้อนปูน'],rec['ลูกค้า'],rec['หน่วยงาน'],rec['เลขดีพี'],rec['โรงงาน'],rec['รหัสสินค้า'],rec['เลขก้อนปูน'],parseThaiDate(rec['วันที่หล่อ'])||rec['วันที่หล่อ'],toNum(rec['อายุ'],true),toNum(rec['ค่ายุบตัว(ซม.)'],false),rec['ขนาดก้อนปูน(มม.)'],toNum(rec['น้ำหนัก(kg)'],false),toNum(rec['kN(Max)'],false),toNum(rec['น้ำหนักกด(kN)'],false),toNum(rec['กำลังอัด(ksc)'],true),toNum(rec['เครื่องกด'],true),rec['ผ่าน']||null,rec['การแตก']||null,rec['หมายเหตุ']||null];
+      rowVals.forEach((v,ci)=>{const cell=ws.getCell(r,ci+1);cell.value=v;cell.font={name:'Tahoma',size:10};cell.border=border;const col=ci+1;if(col===9&&v instanceof Date)cell.numFmt='dd/mm/yyyy';if([11,13,14,15].includes(col))cell.numFmt='0.00';if([1,10,16,17].includes(col))cell.numFmt='0';if(centerCols.has(col))cell.alignment={horizontal:'center'};});
+      if(r%2===0){for(let ci=1;ci<=DISPLAY_HEADERS.length;ci++){ws.getCell(r,ci).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF2F6FA'}};}}r++;
+    }
+    const lastRow=r-1;const lastColLetter=ws.getColumn(DISPLAY_HEADERS.length).letter;
+    ws.views=[{state:'frozen',xSplit:0,ySplit:headerRow,showGridLines:false}];ws.autoFilter=`A${headerRow}:${lastColLetter}${lastRow}`;
+    const widths=[6,16,20,24,13,9,13,10,12,9,11,13,11,10,12,11,9,8,8,18];widths.forEach((w,idx)=>{ws.getColumn(idx+1).width=w;});
+    ws.addConditionalFormatting({ref:`R${headerRow+1}:R${lastRow}`,rules:[{type:'cellIs',operator:'equal',formulae:['"F"'],priority:1,style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:'FFFFC7CE'}},font:{color:{argb:'FF9C0006'}}}}]});
+    ws.addConditionalFormatting({ref:`S${headerRow+1}:S${lastRow}`,rules:[{type:'cellIs',operator:'equal',formulae:['"S"'],priority:1,style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:'FFFFC7CE'}},font:{color:{argb:'FF9C0006'}}}}]});
+    const buffer=await wb.xlsx.writeBuffer();const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const baseName=state.file?state.file.name.replace(/\.pdf$/i,''):'QC02_ผลทดสอบก้อนปูน';
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=baseName+'.xlsx';document.body.appendChild(a);a.click();a.remove();
+  }catch(err){console.error(err);alert('สร้างไฟล์ Excel ไม่สำเร็จ: '+err.message);}
+  finally{downloadBtn.disabled=false;downloadBtn.innerHTML=origHtml;}
+});
+
+/* =========================================================
+   TAB 2 — CPAC Certificate Form Editor
+   ========================================================= */
+
+let ed = { file:null, pdfBytes:null, pdfjsPage:null, W:595, H:842, displayScale:1, cells:[] };
+
+const edDz=$('edDz'),edFileInput=$('edFileInput'),edFileChip=$('edFileChip'),edFileName=$('edFileName'),edFileMeta=$('edFileMeta'),edClearBtn=$('edClearBtn'),edLoadBtn=$('edLoadBtn'),edStatus=$('edStatus');
+
+function edPickFile(f) {
+  if (!f) return;
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { alert('กรุณาเลือกไฟล์ PDF'); return; }
+  ed.file = f; edFileName.textContent = f.name; edFileMeta.textContent = fmtBytes(f.size);
+  edFileChip.classList.remove('hidden'); edLoadBtn.disabled = false; edStatus.textContent = '';
+}
+
+edFileInput.addEventListener('change', e => edPickFile(e.target.files[0]));
+['dragenter','dragover'].forEach(ev => edDz.addEventListener(ev, e => { e.preventDefault(); edDz.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => edDz.addEventListener(ev, e => { e.preventDefault(); edDz.classList.remove('drag'); }));
+edDz.addEventListener('drop', e => edPickFile(e.dataTransfer.files[0]));
+edClearBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  ed.file = null; edFileInput.value = ''; edFileChip.classList.add('hidden'); edLoadBtn.disabled = true;
+});
+
+edLoadBtn.addEventListener('click', async () => {
+  if (!ed.file) return;
+  edLoadBtn.disabled = true;
+  edStatus.textContent = 'กำลังโหลด PDF…';
+  try {
+    ed.pdfBytes = await ed.file.arrayBuffer();
+    const pdfjsDoc = await pdfjsLib.getDocument({ data: ed.pdfBytes.slice(0) }).promise;
+    ed.pdfjsPage = await pdfjsDoc.getPage(1);
+    ed.W = ed.pdfjsPage.view[2];
+    ed.H = ed.pdfjsPage.view[3];
+    ed.displayScale = 1;
+
+    edStatus.textContent = 'กำลังสร้างฟอร์ม…';
+    await edBuildForm();
+
+    edStatus.textContent = 'พร้อมแก้ไข — เปลี่ยนค่าแล้วกดปุ่มดาวน์โหลด PDF';
+    $('edEditorCard').classList.remove('hidden');
+    $('edEditorCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    console.error(err);
+    edStatus.textContent = '';
+    alert('เกิดข้อผิดพลาด: ' + err.message);
+  } finally {
+    edLoadBtn.disabled = false;
+  }
+});
+
+function toHTMLDate(dmy) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dmy||'');
+  if (!m) return '';
+  let y = parseInt(m[3]); if (y > 2500) y -= 543;
+  return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+}
+function fromHTMLDate(ymd, isBE) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd||'');
+  if (!m) return '';
+  let y = parseInt(m[1]); if (isBE) y += 543;
+  return `${m[3]}/${m[2]}/${y}`;
+}
+function calcAge(castEl, testEl) {
+  const d1 = castEl.value ? new Date(castEl.value) : null;
+  const d2 = testEl.value ? new Date(testEl.value) : null;
+  if (!d1||!d2||isNaN(d1)||isNaN(d2)) return '';
+  const diff = Math.round((d2-d1)/86400000);
+  return diff >= 0 ? String(diff) : '';
+}
+function calcStress(loadVal) {
+  const n = parseFloat(loadVal);
+  return (isNaN(n)||n===0) ? '' : Math.round((n/17.66)*10.19).toString();
+}
+
+async function edBuildForm() {
+  ed.cells = [];
+
+  const tc = await ed.pdfjsPage.getTextContent();
+  const items = tc.items
+    .filter(it => it.str && it.str.trim())
+    .map(it => ({
+      str: it.str.trim(),
+      x:   it.transform[4],
+      y:   it.transform[5],
+      w:   Math.max(it.width || 0, 1),
+      h:   Math.abs(it.height) > 0.5 ? Math.abs(it.height) : Math.abs(it.transform[0]) || 8,
+      s:   Math.abs(it.transform[0]) || 0
+    }));
+
+  const find = kw => items.find(it => it.str === kw || it.str.startsWith(kw) || it.str.includes(kw));
+  const rowAt = (y, tol=3) => items.filter(it => Math.abs(it.y - y) <= tol).sort((a,b) => a.x - b.x);
+
+  function addHdrCell(key, xPdf, yPdf, wPdf, hPdf, origVal, alignCenter, sPdf) {
+    origVal = (origVal || '').trim();
+    const el = $('ef_' + key); if (el) el.value = origVal;
+    ed.cells.push({ key, el, xPdf, yPdf, wPdf, hPdf, sPdf: sPdf || 0, origVal, alignCenter: !!alignCenter });
+  }
+
+  // ── HEADER FIELDS ──────────────────────────────────────────────
+
+  const recipLabel = find('กรุณาส่ง');
+  if (recipLabel) {
+    const valItems = rowAt(recipLabel.y).filter(it => it.x > recipLabel.x + recipLabel.w + 1 && it.x < ed.W * 0.56);
+    const recipTxt = valItems.map(it => it.str).join('').trim();
+    const xPdf = valItems.length ? valItems[0].x : recipLabel.x + recipLabel.w + 4;
+
+    // right edge of a text item (use measured width; fall back to char-width estimate)
+    const txtRight = it => it.x + (it.w > 1 ? it.w : it.str.length * 5.5);
+
+    let addrTxt = '', lineSpacingPdf = 0, addrRight = xPdf + 40;
+    const addrCandidates = items.filter(it => it.y < recipLabel.y - 4 && it.y > recipLabel.y - 30 && it.x < ed.W * 0.56);
+    if (addrCandidates.length) {
+      const ay = addrCandidates.sort((a,b) => b.y - a.y)[0].y;
+      const addrRow = rowAt(ay, 3).filter(it => it.x < ed.W * 0.56);
+      addrTxt = addrRow.map(it => it.str).join('').trim();
+      lineSpacingPdf = recipLabel.y - ay;
+      if (addrRow.length) addrRight = Math.max(...addrRow.map(txtRight));
+    }
+    const recipRight = valItems.length ? Math.max(...valItems.map(txtRight)) : xPdf + 40;
+    // wPdf = actual original text extent, not a fixed page-width fraction
+    const wPdf = Math.max(recipRight, addrRight) - xPdf + 6;
+
+    const mergedVal = addrTxt ? (recipTxt + '\n' + addrTxt) : recipTxt;
+    const el = $('ef_recipient'); if (el) el.value = mergedVal;
+    const addrStartX = addrCandidates.length ? Math.min(...addrCandidates.map(it => it.x)) : xPdf;
+    const eraseXPdf = Math.min(xPdf, addrStartX);
+    ed.cells.push({ key:'recipient', el, xPdf, yPdf: recipLabel.y, wPdf, hPdf: recipLabel.h, sPdf: recipLabel.s || 0, lineSpacingPdf, eraseXPdf, origVal: mergedVal, alignCenter: false });
+  }
+
+  // Stop at 50% of page width — "CPAC KABINBURI LABORATORY" sits at ~55%+ on the same row
+  for (const [kw, key] of [['Project Name','project_name'],['Customer Name','customer_name']]) {
+    const lbl = find(kw);
+    if (!lbl) continue;
+    const valItems = rowAt(lbl.y).filter(it => it.x > lbl.x + lbl.w + 1 && it.x < ed.W * 0.50);
+    const txt = valItems.map(it => it.str).join(' ').trim();
+    const sx = valItems.length ? valItems[0].x : lbl.x + lbl.w + 4;
+    addHdrCell(key, sx, lbl.y, ed.W * 0.50 - sx, lbl.h, txt, false, lbl.s);
+  }
+
+  const certLabel = find('Cert. No') || find('Cert No');
+  if (certLabel) {
+    const certValItem = rowAt(certLabel.y).find(it =>
+      it.x > certLabel.x + certLabel.w + 1 && /^[A-Z]{2,5}\d+/.test(it.str)
+    );
+    if (certValItem) {
+      addHdrCell('cert_no', certValItem.x, certValItem.y, certValItem.w + 25, certValItem.h, certValItem.str, false, certValItem.s);
+    } else {
+      const m = /([A-Z]{2,5}\d{6,})/.exec(certLabel.str);
+      if (m) {
+        const lcw = certLabel.w / certLabel.str.length;
+        const numX = certLabel.x + certLabel.str.indexOf(m[1]) * lcw;
+        addHdrCell('cert_no', numX, certLabel.y, m[1].length * lcw + 20, certLabel.h, m[1], false, certLabel.s);
+      }
+    }
+  }
+
+  const g4Item = items.find(it => /^\(G\d+\)$/.test(it.str));
+  if (g4Item) {
+    addHdrCell('g4', g4Item.x, g4Item.y, g4Item.w + 12, g4Item.h, g4Item.str, true, g4Item.s);
+  } else {
+    const g = items.find(it => /^G\d+$/.test(it.str));
+    if (g) addHdrCell('g4', g.x - 4, g.y, g.w + 20, g.h, '(' + g.str + ')', true, g.s);
+  }
+
+  // ── TABLE SECTION ─────────────────────────────────────────────
+
+  const COL_DEFS = [
+    { key:'dp_no',     edit:true,  center:false, kw:['D/P No.','D/P'],                        label:'D/P No.'         },
+    { key:'specimen',  edit:true,  center:false, kw:['Specimen Mark','Specimen'],               label:'Specimen Mark'   },
+    { key:'dimension', edit:false, center:true,  kw:['Sample Dimension','Sample','Dimension'],  label:'Sample Dim.'     },
+    { key:'product',   edit:true,  center:false, kw:['Product Code','Product'],                 label:'Product Code'    },
+    { key:'slump',     edit:true,  center:true,  kw:['Slump'],                                  label:'Slump'           },
+    { key:'cast_date', edit:true,  center:true,  kw:['Casted Date','Casted'],                   label:'Casted Date'     },
+    { key:'test_date', edit:true,  center:true,  kw:['Tested Date','Tested'],                   label:'Tested Date'     },
+    { key:'age',       edit:true,  center:true,  kw:['Age'],                                    label:'Age'             },
+    { key:'weight',    edit:true,  center:true,  kw:['Weight'],                                 label:'Weight'          },
+    { key:'load',      edit:true,  center:true,  kw:['Load'],                                   label:'Load'            },
+    { key:'stress',    edit:true,  center:true,  kw:['Cylinder Stress','Cylinder'],             label:'Cylinder Stress' },
+    { key:'status',    edit:false, center:true,  kw:['Status'],                                 label:'Status'          },
+    { key:'remark',    edit:false, center:false, kw:['Remark/Reference','Remark'],              label:'Remark'          },
+  ];
+
+  const TABLE_Y_MIN = ed.H * 0.35;
+  const colX = {};
+  for (const col of COL_DEFS) {
+    for (const kw of col.kw) {
+      const found = items.find(it =>
+        it.y > TABLE_Y_MIN && (it.str.trim() === kw || it.str.trim().startsWith(kw))
+      );
+      if (found) { colX[col.key] = found.x; break; }
+    }
+  }
+
+  const sortedCols = COL_DEFS
+    .map(c => ({ ...c, xVal: colX[c.key] }))
+    .filter(c => c.xVal !== undefined)
+    .sort((a,b) => a.xVal - b.xVal);
+
+  const colBounds = {};
+  sortedCols.forEach((col, i) => {
+    const xStart = col.xVal - 2;
+    const xEnd   = i + 1 < sortedCols.length ? sortedCols[i+1].xVal - 2 : ed.W - 8;
+    colBounds[col.key] = { xStart, xEnd, edit: col.edit, center: col.center };
+  });
+
+  const dpColHeader = items.find(it => it.y > TABLE_Y_MIN && (it.str.trim() === 'D/P No.' || it.str.trim().startsWith('D/P')));
+  const tableHeaderY = dpColHeader ? dpColHeader.y : ed.H * 0.65;
+  const footerY = ed.H * 0.22;
+
+  const dpItems = items
+    .filter(it => /^\d{9,13}$/.test(it.str) && it.y < tableHeaderY - 5 && it.y > footerY)
+    .sort((a,b) => b.y - a.y);
+
+  // Calibrate dp_no column start using the actual data x positions (header may be offset)
+  if (dpItems.length > 0 && colBounds['dp_no']) {
+    const minDpX = Math.min(...dpItems.map(it => it.x));
+    colBounds['dp_no'].xStart = Math.min(colBounds['dp_no'].xStart, minDpX - 2);
+  }
+
+  // Build table HTML
+  const tableSection = $('edTableSection');
+  let html = '<table class="ed-tbl"><thead><tr><th>#</th>';
+  for (const col of sortedCols) html += `<th>${col.label}</th>`;
+  html += '</tr></thead><tbody>';
+
+  const pendingCells = [];
+
+  if (dpItems.length > 0) {
+    let rowH = dpItems[0].h * 1.8;
+    if (dpItems.length > 1) rowH = (dpItems[0].y - dpItems[dpItems.length-1].y) / (dpItems.length - 1);
+    const tol = Math.min(rowH * 0.45, 6);
+
+    dpItems.forEach((dpItem, idx) => {
+      const rY = dpItem.y;
+      const rItems = items.filter(it => Math.abs(it.y - rY) <= tol).sort((a,b) => a.x - b.x);
+      html += `<tr><td class="ed-tbl-lock" style="text-align:center;">${idx + 1}</td>`;
+
+      // ── Format-anchored extraction (no fixed x-boundaries) ──────
+      // Product code anchor — defines left boundary of numeric-only zone
+      const prodIt = rItems.find(it => /^\d{2}[A-Z]\d/.test(it.str));
+      const afterProdX = prodIt ? prodIt.x + (prodIt.w || 0) : 0;
+
+      // Dates: DD/MM/YYYY — reconstruct if split across adjacent items
+      const dateRaw = [];
+      for (let k = 0; k < rItems.length; k++) {
+        const s = rItems[k].str;
+        if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) {
+          dateRaw.push(rItems[k]);
+        } else if (k + 1 < rItems.length) {
+          const m2 = s + rItems[k+1].str;
+          if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(m2))
+            dateRaw.push({ str: m2, x: rItems[k].x, w: (rItems[k].w||0)+(rItems[k+1].w||0), h: rItems[k].h });
+        }
+      }
+      const dts = dateRaw.sort((a,b) => a.x - b.x);
+      const dateXset = new Set(dateRaw.map(d => d.x));
+
+      // Dimension: N×M from adjacent "NUM x NUM" triplet, or single item
+      const dimUsed = new Set();
+      let dimStr = '';
+      for (let k = 1; k < rItems.length - 1; k++) {
+        if (/^[xX×]$/.test(rItems[k].str) && /^\d+$/.test(rItems[k-1].str) && /^\d+$/.test(rItems[k+1].str)) {
+          dimStr = rItems[k-1].str + '×' + rItems[k+1].str;
+          dimUsed.add(rItems[k-1].x); dimUsed.add(rItems[k].x); dimUsed.add(rItems[k+1].x);
+          break;
+        }
+      }
+      if (!dimStr) {
+        for (const it of rItems) {
+          const m = it.str.replace(/\s/g,'').match(/^(\d{2,3})[xX×](\d{2,3})$/);
+          if (m) { dimStr = m[1] + '×' + m[2]; dimUsed.add(it.x); break; }
+        }
+      }
+
+      // Numeric items strictly after product code (exclude dimension nums & dates)
+      const numIt = rItems.filter(it =>
+        /^\d+\.?\d*$/.test(it.str) && it !== dpItem && it !== prodIt &&
+        !dateXset.has(it.x) && !dimUsed.has(it.x) && it.x > afterProdX
+      ).sort((a,b) => a.x - b.x);
+      const decs    = numIt.filter(it => it.str.includes('.'));
+      const bigInts = numIt.filter(it => !it.str.includes('.') && parseInt(it.str,10) >= 100);
+      const smInts  = numIt.filter(it => !it.str.includes('.') && parseInt(it.str,10) < 100);
+
+      // Status P/F: right of product code
+      const statusIt = rItems.find(it => /^[PF]$/.test(it.str) && it.x > afterProdX);
+
+      // Specimen: non-numeric items between dp_no and (product or dimension), excluding already-used
+      const rightBound = prodIt?.x ?? (rItems.find(it => dimUsed.has(it.x))?.x ?? Infinity);
+      const specParts = rItems.filter(it =>
+        it !== dpItem && it !== prodIt && it !== statusIt &&
+        !dateXset.has(it.x) && !dimUsed.has(it.x) &&
+        it.x > dpItem.x + (dpItem.w || 0) + 1 && it.x < rightBound
+      );
+
+      // Row value map: str + original PDF item position for export painting
+      const rv = {
+        dp_no:     { str: dpItem.str,                 x: dpItem.x,    w: dpItem.w   || dpItem.str.length * 5.5 },
+        specimen:  { str: specParts.map(it=>it.str).join(' ').trim(), x: specParts[0]?.x, w: null },
+        dimension: { str: dimStr,                     x: null,         w: null },
+        product:   { str: prodIt?.str  || '',         x: prodIt?.x,    w: prodIt?.w  },
+        slump:     { str: decs[0]?.str || '',         x: decs[0]?.x,   w: decs[0]?.w },
+        cast_date: { str: dts[0]?.str  || '',         x: dts[0]?.x,    w: dts[0]?.w  },
+        test_date: { str: dts[1]?.str  || '',         x: dts[1]?.x,    w: dts[1]?.w  },
+        age:       { str: smInts[0]?.str || '',       x: smInts[0]?.x, w: smInts[0]?.w },
+        weight:    { str: decs[1]?.str || '',         x: decs[1]?.x,   w: decs[1]?.w },
+        load:      { str: bigInts[0]?.str || '',      x: bigInts[0]?.x,w: bigInts[0]?.w },
+        stress:    { str: bigInts[1]?.str || '',      x: bigInts[1]?.x,w: bigInts[1]?.w },
+        status:    { str: statusIt?.str || '',        x: statusIt?.x,  w: statusIt?.w },
+        remark:    { str: '',                         x: null,         w: null },
+      };
+      // Remark: x-bound fallback (free text, no reliable pattern)
+      if (colBounds['remark']) {
+        const b = colBounds['remark'];
+        const rem = rItems.filter(it => it.x >= b.xStart && it.x < b.xEnd && it !== statusIt);
+        rv.remark = { str: rem.map(it=>it.str).join(' ').trim(), x: b.xStart + 1, w: b.xEnd - b.xStart - 2 };
+      }
+
+      for (const col of sortedCols) {
+        const b = colBounds[col.key];
+        if (!b) { html += '<td>-</td>'; continue; }
+        const val = rv[col.key] ?? { str: '', x: null, w: null };
+        const txt = val.str;
+        const safe = txt.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+        if (col.edit) {
+          const cellKey = `r_${dpItem.str}_${col.key}`;
+          const iid = 'ef_' + cellKey;
+          const isDateCol = col.key === 'cast_date' || col.key === 'test_date';
+          const isAutoCol = col.key === 'stress';
+          const inputType = isDateCol ? 'date' : 'text';
+          const displayVal = isDateCol ? toHTMLDate(txt) : safe;
+          const extraClass = isAutoCol ? ' ed-tbl-auto' : '';
+          html += `<td><input type="${inputType}" class="ed-tbl-input${extraClass}" id="${iid}" value="${displayVal}" data-dp="${dpItem.str}" data-col="${col.key}"></td>`;
+          // Use actual item x/w for export; fall back to column bounds
+          const xPdf = val.x ?? (b.xStart + 1);
+          const wPdf = val.w != null ? val.w + 1 : (b.xEnd - b.xStart - 2);
+          const isBE = isDateCol && parseInt((txt.split('/')[2])||'0') > 2500;
+          const cellObj = { key: cellKey, el: null, xPdf, yPdf: rY, wPdf, hPdf: dpItem.h, sPdf: dpItem.s || 0, origVal: txt, alignCenter: !!col.center, isDate: isDateCol, isBE };
+          ed.cells.push(cellObj);
+          pendingCells.push({ cellObj, iid });
+        } else {
+          html += `<td class="ed-tbl-lock">${safe || '—'}</td>`;
+        }
+      }
+      html += '</tr>';
+    });
+  } else {
+    html += `<tr><td colspan="${sortedCols.length + 1}" style="text-align:center;padding:20px;color:var(--ink-soft);">ไม่พบข้อมูลแถวในตาราง</td></tr>`;
+  }
+
+  html += '</tbody></table>';
+  tableSection.innerHTML = html;
+
+  for (const { cellObj, iid } of pendingCells) {
+    cellObj.el = document.getElementById(iid);
+  }
+
+  // Auto Age: คำนวณวันเมื่อ cast_date หรือ test_date เปลี่ยน
+  document.querySelectorAll('.ed-tbl-input[data-col="cast_date"],.ed-tbl-input[data-col="test_date"]')
+    .forEach(el => el.addEventListener('change', () => {
+      const dp = el.dataset.dp;
+      const cEl = document.querySelector(`.ed-tbl-input[data-dp="${dp}"][data-col="cast_date"]`);
+      const tEl = document.querySelector(`.ed-tbl-input[data-dp="${dp}"][data-col="test_date"]`);
+      const aEl = document.querySelector(`.ed-tbl-input[data-dp="${dp}"][data-col="age"]`);
+      if (cEl && tEl && aEl) aEl.value = calcAge(cEl, tEl);
+    }));
+
+  // Auto Stress: คำนวณ (load/17.66)*10.19 เมื่อ load เปลี่ยน
+  document.querySelectorAll('.ed-tbl-input[data-col="load"]')
+    .forEach(el => el.addEventListener('input', () => {
+      const sEl = document.querySelector(`.ed-tbl-input[data-dp="${el.dataset.dp}"][data-col="stress"]`);
+      if (sEl) sEl.value = calcStress(el.value);
+    }));
+
+  // Initial: คำนวณ stress สำหรับแถวที่ stress ว่างแต่มี load
+  document.querySelectorAll('.ed-tbl-input[data-col="load"]').forEach(el => {
+    const sEl = document.querySelector(`.ed-tbl-input[data-dp="${el.dataset.dp}"][data-col="stress"]`);
+    if (sEl && el.value && !sEl.value) sEl.value = calcStress(el.value);
+  });
+}
+
+/* ── Export to PDF ──────────────────────────────────────── */
+$('edExportBtn').addEventListener('click', edExport);
+
+async function edExport() {
+  const btn = $('edExportBtn');
+  btn.disabled = true;
+  const origHTML = btn.innerHTML;
+  btn.innerHTML = 'กำลังสร้าง PDF…';
+
+  try {
+    if (typeof PDFLib === 'undefined') throw new Error('โหลด pdf-lib ไม่สำเร็จ');
+
+    // Render original PDF at 3× for quality
+    const exportDpr = 3;
+    const expVp = ed.pdfjsPage.getViewport({ scale: ed.displayScale * exportDpr });
+    const expCanvas = document.createElement('canvas');
+    expCanvas.width  = expVp.width;
+    expCanvas.height = expVp.height;
+    const expCtx = expCanvas.getContext('2d');
+    await ed.pdfjsPage.render({ canvasContext: expCtx, viewport: expVp }).promise;
+
+    const fac = ed.displayScale * exportDpr;
+    const H   = ed.H;
+
+    // Explicitly load Cordia New before drawing to canvas
+    await document.fonts.load('400 16px "Cordia New"').catch(() => {});
+
+    // Paint white box + new text over every changed cell
+    for (const cell of ed.cells) {
+      if (!cell.el) continue;
+      const newVal = cell.isDate ? fromHTMLDate(cell.el.value, cell.isBE) : cell.el.value;
+      if (newVal === cell.origVal) continue;
+
+      const cx = cell.xPdf * fac;
+      const ch = cell.hPdf * fac;
+      const cw = cell.wPdf * fac;
+      const bh = ch * 1.0;
+      const fs = (cell.sPdf > 0 ? cell.sPdf : cell.hPdf * 0.8) * fac * 0.70125 * 1.5;
+      expCtx.font = `${fs}px 'Cordia New',Tahoma,Arial`;
+
+      const eraseStartX = (cell.eraseXPdf ?? cell.xPdf) * fac;
+      const eraseWidth  = (cell.xPdf + cell.wPdf) * fac - eraseStartX + 2;
+
+      // Helper: paint one row of text (white fill handled separately for multi-line)
+      // lineEraseX: left edge of clip region for this line; skipFill: skip white rect (already drawn)
+      const isTableCell = cell.key.startsWith('r_');
+      const paintRow = (text, rowCy, align, lineEraseX, skipFill) => {
+        const ex = lineEraseX ?? cx;
+        const clipX = Math.min(ex, cx - 4 * fac) - 1;
+        const ew = (cell.xPdf + cell.wPdf) * fac - clipX;
+        const vPad = isTableCell ? 0 : 2;
+        const hPad = isTableCell ? 0 : 4;
+        expCtx.save();
+        if (!skipFill) {
+          expCtx.fillStyle = '#ffffff';
+          expCtx.fillRect(clipX, rowCy - vPad, ew, bh + hPad);
+        }
+        expCtx.beginPath();
+        expCtx.rect(clipX, rowCy - vPad, ew, bh + hPad);
+        expCtx.clip();
+        expCtx.fillStyle = '#000000';
+        expCtx.textBaseline = 'middle';
+        if (align === 'center') {
+          expCtx.textAlign = 'center';
+          expCtx.fillText(text, cx + cw / 2 - 4 * fac, rowCy + bh / 2);
+        } else {
+          expCtx.textAlign = 'left';
+          expCtx.fillText(text, cx + 2 - 4 * fac, rowCy + bh / 2);
+        }
+        expCtx.restore();
+      };
+
+      if (cell.lineSpacingPdf) {
+        // Word-wrap each textarea paragraph, then assign chunks to PDF row positions
+        const chunks = [];
+        for (const para of newVal.split('\n')) {
+          const words = para.split(/\s+/).filter(Boolean);
+          if (!words.length) { chunks.push(''); continue; }
+          let line = '';
+          for (const w of words) {
+            const test = line ? line + ' ' + w : w;
+            if (line && expCtx.measureText(test).width > cw - 4) { chunks.push(line); line = w; }
+            else line = test;
+          }
+          if (line) chunks.push(line);
+        }
+        // Draw white rectangles covering all lines at once (no gaps between lines)
+        if (chunks.length > 0) {
+          const firstCy  = (H - cell.yPdf) * fac - ch * 0.7;
+          const lastCy   = (H - (cell.yPdf - (chunks.length - 1) * cell.lineSpacingPdf)) * fac - ch * 0.7;
+          const rightEdge = (cell.xPdf + cell.wPdf) * fac;
+          const totalH    = lastCy + bh + 3 - (firstCy - 3);
+          expCtx.fillStyle = '#ffffff';
+          // Main rect: starts 4 PDF units left of cx to not clip new text — preserves กรุณาส่ง label
+          expCtx.fillRect(cx - 4 * fac - 1, firstCy - 3, rightEdge - cx + 4 * fac + 2, totalH);
+          // Extra rect: extend left for line 2+ to erase old address text left of cx
+          if (chunks.length > 1 && eraseStartX < cx) {
+            const secondCy = (H - (cell.yPdf - cell.lineSpacingPdf)) * fac - ch * 0.7;
+            expCtx.fillRect(eraseStartX - 1, secondCy - 3, cx - eraseStartX + 2, lastCy + bh + 3 - (secondCy - 3));
+          }
+        }
+        chunks.forEach((chunk, i) => {
+          const rowCy = (H - (cell.yPdf - i * cell.lineSpacingPdf)) * fac - ch * 0.7;
+          paintRow(chunk, rowCy, 'left', i === 0 ? cx : eraseStartX, true);
+        });
+      } else {
+        const cy = (H - cell.yPdf) * fac - ch * 0.7;
+        paintRow(newVal, cy, cell.alignCenter ? 'center' : 'left');
+      }
+    }
+
+    // Canvas → JPEG → pdf-lib PDF
+    const jpegDataUrl = expCanvas.toDataURL('image/jpeg', 0.95);
+    const b64 = jpegDataUrl.split(',')[1];
+    const bin = atob(b64);
+    const jpegBytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
+
+    const { PDFDocument } = PDFLib;
+    const newDoc = await PDFDocument.create();
+    const jpgImg = await newDoc.embedJpg(jpegBytes);
+    const page   = newDoc.addPage([ed.W, ed.H]);
+    page.drawImage(jpgImg, { x: 0, y: 0, width: ed.W, height: ed.H });
+
+    const pdfBytes = await newDoc.save();
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const baseName = ed.file.name.replace(/\.pdf$/i, '');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = baseName + '_แก้ไขแล้ว.pdf';
+    document.body.appendChild(a); a.click(); a.remove();
+
+  } catch (err) {
+    console.error(err);
+    alert('สร้าง PDF ไม่สำเร็จ: ' + err.message);
+  } finally {
+    btn.disabled  = false;
+    btn.innerHTML = origHTML;
+  }
+}
+
+/* ── Reset editor ─────────────────────────────────────────── */
+$('edResetBtn').addEventListener('click', () => {
+  ed = { file:null, pdfBytes:null, pdfjsPage:null, W:595, H:842, displayScale:1, cells:[] };
+  edFileInput.value = ''; edFileChip.classList.add('hidden'); edLoadBtn.disabled = true; edStatus.textContent = '';
+  $('edEditorCard').classList.add('hidden');
+  ['ef_recipient','ef_project_name','ef_customer_name','ef_cert_no','ef_g4']
+    .forEach(id => { const el = $(id); if (el) el.value = ''; });
+  $('edTableSection').innerHTML = '';
+});
+</script>
+</body>
+</html>

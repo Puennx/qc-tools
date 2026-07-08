@@ -8,144 +8,150 @@
 <title>QC02 Tools | แปลงไฟล์และแก้ไขใบรับรอง</title>
 <style>
   :root{
-    --bg:#EAE6DA;--paper:#FBFAF5;--paper-2:#F3EFE4;
-    --ink:#23211C;--ink-soft:#6B6657;
-    --line:#D9D2BF;--line-strong:#B9B19A;
-    --blue:#2B6CA3;--blue-deep:#1F4E78;--blue-pale:#E3ECF3;
-    --amber:#A8761E;--amber-pale:#F3E7CC;
-    --red:#A8412E;--red-pale:#F5DEDA;
-    --teal:#2E7D6B;--teal-pale:#DDEEE9;
+    --bg:#F0F4F8;--paper:#FFFFFF;--paper-2:#F7FAFC;
+    --ink:#1A202C;--ink-soft:#718096;
+    --line:#E2E8F0;--line-strong:#CBD5E0;
+    --blue:#3182CE;--blue-deep:#2B6CB0;--blue-pale:#EBF8FF;
+    --amber:#D69E2E;--amber-pale:#FFFFF0;
+    --red:#E53E3E;--red-pale:#FFF5F5;
+    --teal:#319795;--teal-pale:#E6FFFA;
     --mono:'Cascadia Mono','Consolas','SFMono-Regular',ui-monospace,Menlo,monospace;
-    --sans:Tahoma,'Leelawadee UI','Noto Sans Thai','Segoe UI',sans-serif;
-    --radius:3px;
+    --sans:'Sarabun','Leelawadee UI','Noto Sans Thai','Segoe UI',sans-serif;
+    --radius:8px;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    background:radial-gradient(circle at 1px 1px,rgba(0,0,0,.05) 1px,transparent 0) 0 0/22px 22px,var(--bg);
+    background:var(--bg);
     color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
-    min-height:100vh;padding:32px 18px 60px;
+    min-height:100vh;padding:36px 20px 64px;
   }
-  .wrap{max-width:1080px;margin:0 auto;}
-  .hdr{display:flex;align-items:center;gap:16px;margin-bottom:8px;}
+  .wrap{max-width:1100px;margin:0 auto;}
+  .hdr{display:flex;align-items:center;gap:14px;margin-bottom:6px;padding-bottom:20px;border-bottom:1px solid var(--line);}
   .hdr svg{flex:0 0 auto;}
-  .hdr h1{font-size:21px;letter-spacing:.2px;margin:0;color:var(--blue-deep);font-weight:700;}
-  .hdr .tag{font-family:var(--mono);font-size:11px;color:var(--ink-soft);border:1px solid var(--line-strong);border-radius:99px;padding:2px 9px;margin-left:6px;letter-spacing:.4px;}
-  .sub{color:var(--ink-soft);font-size:13.5px;margin:4px 0 20px;line-height:1.6;max-width:680px;}
+  .hdr h1{font-size:20px;letter-spacing:-.2px;margin:0;color:var(--ink);font-weight:700;}
+  .hdr .tag{font-family:var(--mono);font-size:10.5px;color:var(--blue-deep);background:var(--blue-pale);border-radius:99px;padding:2px 10px;margin-left:8px;letter-spacing:.3px;font-weight:600;}
+  .sub{color:var(--ink-soft);font-size:13.5px;margin:4px 0 22px;line-height:1.7;max-width:700px;}
   .sub b{color:var(--ink);}
 
   /* Tabs */
-  .tab-nav{display:flex;gap:0;border-bottom:2px solid var(--line);margin-bottom:24px;}
-  .tab-btn{font-family:var(--sans);font-size:13px;font-weight:600;padding:10px 22px;border:none;background:transparent;color:var(--ink-soft);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:7px;transition:color .15s,border-color .15s;}
-  .tab-btn.active{color:var(--blue-deep);border-bottom-color:var(--blue-deep);}
-  .tab-btn:hover:not(.active){color:var(--ink);}
+  .tab-nav{display:flex;gap:4px;margin-bottom:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px;width:fit-content;}
+  .tab-btn{font-family:var(--sans);font-size:13px;font-weight:600;padding:8px 18px;border:none;background:transparent;color:var(--ink-soft);cursor:pointer;border-radius:7px;display:inline-flex;align-items:center;gap:7px;transition:background .15s,color .15s,box-shadow .15s;}
+  .tab-btn.active{background:var(--blue-deep);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+  .tab-btn:hover:not(.active){background:var(--paper-2);color:var(--ink);}
   .tab-panel{display:none;}
   .tab-panel.active{display:block;}
 
   /* Card */
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:0 1px 0 rgba(0,0,0,.02);position:relative;}
-  .card-title{font-size:11.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--blue-deep);margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);position:relative;}
+  .card-title{font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 16px;display:flex;align-items:center;gap:10px;}
   .card-title::after{content:'';flex:1;height:1px;background:var(--line);}
 
   /* Dropzone */
-  .dz{display:block;border:1.5px dashed var(--line-strong);border-radius:var(--radius);padding:38px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;position:relative;}
+  .dz{display:block;border:2px dashed var(--line-strong);border-radius:var(--radius);padding:44px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;position:relative;background:var(--paper-2);}
   .dz:hover,.dz.drag{border-color:var(--blue);background:var(--blue-pale);}
-  .dz svg{margin-bottom:10px;}
+  .dz svg{margin-bottom:12px;opacity:.6;}
   .dz .t1{font-size:14.5px;font-weight:600;color:var(--ink);}
-  .dz .t2{font-size:12.5px;color:var(--ink-soft);margin-top:4px;}
+  .dz .t2{font-size:12.5px;color:var(--ink-soft);margin-top:5px;}
   .dz input{display:none;}
-  .corner{position:absolute;width:10px;height:10px;border-color:var(--line-strong);opacity:.8;}
-  .corner.tl{top:8px;left:8px;border-top:1.5px solid;border-left:1.5px solid;}
-  .corner.tr{top:8px;right:8px;border-top:1.5px solid;border-right:1.5px solid;}
-  .corner.bl{bottom:8px;left:8px;border-bottom:1.5px solid;border-left:1.5px solid;}
-  .corner.br{bottom:8px;right:8px;border-bottom:1.5px solid;border-right:1.5px solid;}
+  .corner{display:none;}
 
-  .file-chip{display:flex;align-items:center;gap:12px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-top:14px;}
+  .file-chip{display:flex;align-items:center;gap:12px;background:var(--blue-pale);border:1px solid #BEE3F8;border-radius:var(--radius);padding:12px 14px;margin-top:14px;}
   .file-chip .ic{flex:0 0 auto;color:var(--blue-deep);}
-  .file-chip .name{font-weight:600;font-size:13.5px;word-break:break-all;}
+  .file-chip .name{font-weight:600;font-size:13.5px;word-break:break-all;color:var(--ink);}
   .file-chip .meta{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:2px;}
-  .file-chip .x{margin-left:auto;cursor:pointer;color:var(--ink-soft);font-size:18px;line-height:1;border:none;background:none;padding:4px;}
-  .file-chip .x:hover{color:var(--red);}
+  .file-chip .x{margin-left:auto;cursor:pointer;color:var(--ink-soft);font-size:20px;line-height:1;border:none;background:none;padding:4px;border-radius:4px;transition:background .1s,color .1s;}
+  .file-chip .x:hover{color:var(--red);background:var(--red-pale);}
 
-  .actions{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;}
-  .btn{font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:var(--radius);padding:10px 18px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:8px;transition:filter .1s,transform .05s;}
+  .actions{display:flex;gap:10px;margin-top:18px;align-items:center;flex-wrap:wrap;}
+  .btn{font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:6px;padding:9px 18px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:8px;transition:background .12s,box-shadow .12s,transform .05s;}
   .btn:active{transform:translateY(1px);}
-  .btn-primary{background:var(--blue-deep);color:#fff;}
-  .btn-primary:hover{filter:brightness(1.08);}
-  .btn-primary:disabled{background:#B7BEC6;cursor:not-allowed;filter:none;}
-  .btn-ghost{background:transparent;color:var(--ink-soft);border-color:var(--line-strong);}
-  .btn-ghost:hover{color:var(--ink);border-color:var(--ink-soft);}
-  .btn-download{background:var(--teal);color:#fff;}
-  .btn-download:hover{filter:brightness(1.08);}
+  .btn-primary{background:var(--blue-deep);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);}
+  .btn-primary:hover{background:var(--blue);box-shadow:0 2px 6px rgba(43,108,176,.35);}
+  .btn-primary:disabled{background:#A0AEC0;cursor:not-allowed;box-shadow:none;}
+  .btn-ghost{background:var(--paper);color:var(--ink-soft);border-color:var(--line-strong);}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--ink-soft);background:var(--paper-2);}
+  .btn-download{background:var(--teal);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);}
+  .btn-download:hover{filter:brightness(1.06);box-shadow:0 2px 6px rgba(49,151,149,.35);}
 
   /* Steps / Progress */
-  .steps{display:flex;align-items:center;margin:6px 0 4px;}
+  .steps{display:flex;align-items:center;margin:8px 0 6px;}
   .step{display:flex;align-items:center;gap:9px;flex:1;}
-  .step .dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--ink-soft);flex:0 0 auto;background:var(--paper);transition:all .15s;}
+  .step .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--ink-soft);flex:0 0 auto;background:var(--paper);transition:all .15s;}
   .step .lbl{font-size:12.5px;color:var(--ink-soft);transition:color .15s;}
-  .step .ln{height:1.5px;background:var(--line);flex:1;margin:0 6px;}
+  .step .ln{height:1.5px;background:var(--line);flex:1;margin:0 8px;}
   .step:last-child .ln{display:none;}
   .step.active .dot{border-color:var(--blue);color:var(--blue);background:var(--blue-pale);}
   .step.active .lbl{color:var(--blue-deep);font-weight:600;}
   .step.done .dot{border-color:var(--teal);background:var(--teal);color:#fff;}
   .step.done .lbl{color:var(--teal);}
   .step.done .ln{background:var(--teal);}
-  .prog-wrap{margin-top:14px;}
-  .prog-bar{height:5px;background:var(--paper-2);border-radius:99px;overflow:hidden;border:1px solid var(--line);}
+  .prog-wrap{margin-top:16px;}
+  .prog-bar{height:4px;background:var(--paper-2);border-radius:99px;overflow:hidden;border:1px solid var(--line);}
   .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--blue-deep));transition:width .2s;}
   .prog-txt{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:6px;}
 
   /* Results (Tab 1) */
-  .stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;}
-  .stat{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;flex:1;min-width:130px;}
-  .stat .num{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--blue-deep);line-height:1;}
-  .stat .lbl{font-size:11.5px;color:var(--ink-soft);margin-top:6px;}
+  .stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+  .stat{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;flex:1;min-width:130px;}
+  .stat .num{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--blue-deep);line-height:1;}
+  .stat .lbl{font-size:11.5px;color:var(--ink-soft);margin-top:6px;font-weight:500;}
   .stat.warn .num{color:var(--amber);}
-  .stat.warn{background:var(--amber-pale);border-color:#E3CD9A;}
-  .issues{margin-top:14px;border:1px solid #E3CD9A;background:var(--amber-pale);border-radius:var(--radius);padding:12px 14px;font-size:12.5px;color:#6B4E12;}
+  .stat.warn{background:var(--amber-pale);border-color:#F6E05E;}
+  .issues{margin-top:14px;border:1px solid #F6E05E;background:var(--amber-pale);border-radius:var(--radius);padding:12px 16px;font-size:12.5px;color:#744210;}
   .issues summary{cursor:pointer;font-weight:600;}
   .issues ul{margin:8px 0 0;padding-left:18px;max-height:160px;overflow:auto;font-family:var(--mono);font-size:11px;}
   .tbl-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
   .tbl-meta .note{font-size:12px;color:var(--ink-soft);}
   .tbl-scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius);}
   table.prev{border-collapse:collapse;width:100%;font-size:11.5px;font-family:var(--mono);white-space:nowrap;}
-  table.prev th{position:sticky;top:0;background:var(--blue-deep);color:#fff;font-family:var(--sans);font-weight:600;font-size:11px;padding:8px 10px;text-align:left;border-right:1px solid rgba(255,255,255,.12);z-index:1;}
-  table.prev td{padding:6px 10px;border-bottom:1px solid var(--line);border-right:1px solid #EFEBDD;}
+  table.prev th{position:sticky;top:0;background:var(--ink);color:#fff;font-family:var(--sans);font-weight:600;font-size:15px;padding:9px 12px;text-align:left;border-right:1px solid rgba(255,255,255,.08);z-index:1;}
+  table.prev td{padding:7px 12px;border-bottom:1px solid var(--line);outline:none;}
+  table.prev td.cell-edit{cursor:text;}
+  table.prev td.cell-edit:focus{outline:2px solid var(--blue);background:#fff!important;}
   table.prev tr:nth-child(even) td{background:var(--paper-2);}
   table.prev tr.fail td{background:var(--red-pale)!important;}
   table.prev tr:hover td{background:var(--blue-pale)!important;}
-  .download-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line);}
-  .stamp{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--teal);border:1.5px solid var(--teal);border-radius:var(--radius);padding:6px 12px;letter-spacing:.5px;transform:rotate(-2deg);}
+  .download-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);}
+  .stamp{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--teal);background:var(--teal-pale);border:1.5px solid var(--teal);border-radius:6px;padding:6px 14px;letter-spacing:.4px;}
 
   /* ── TAB 2: Form Editor ── */
-  .ed-legend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);margin-bottom:14px;}
-  .ed-legend-dot{width:14px;height:14px;border-radius:2px;background:#FFFDE7;border:1.5px solid #D4AA00;flex:0 0 auto;}
-  .ed-actions{display:flex;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:10px;}
-  .ed-form-section{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;}
-  .ed-form-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .ed-legend{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);margin-bottom:16px;padding:10px 14px;background:var(--paper-2);border-radius:6px;border:1px solid var(--line);}
+  .ed-legend-dot{width:14px;height:14px;border-radius:3px;background:#FFF8E7;border:1.5px solid #D69E2E;flex:0 0 auto;}
+  .ed-actions{display:flex;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:10px;}
+  .ed-form-section{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;}
+  .ed-form-row{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
   .ed-form-row:last-child{margin-bottom:0;}
   .ed-form-row label{width:130px;flex:0 0 130px;font-size:12.5px;font-weight:600;color:var(--ink-soft);text-align:right;}
-  .ed-input-edit{flex:1;padding:6px 10px;border:1.5px solid #D4AA00;border-radius:var(--radius);background:#FFFDE7;font-family:'Cordia New',Tahoma,sans-serif;font-size:24px;font-weight:400;color:var(--ink);}
-  .ed-input-edit:focus{outline:none;border-color:#C8A000;background:#fff;}
-  textarea.ed-input-edit{resize:vertical;min-height:52px;line-height:1.6;}
+  .ed-input-edit{flex:1;padding:7px 11px;border:1.5px solid #D69E2E;border-radius:6px;background:#FFF8E7;font-family:'Cordia New',Tahoma,sans-serif;font-size:24px;font-weight:400;color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s;}
+  .ed-input-edit:focus{outline:none;border-color:#B7791F;background:#fff;box-shadow:0 0 0 3px rgba(214,158,46,.15);}
+  textarea.ed-input-edit{resize:none;min-height:56px;line-height:1.6;}
   .ed-form-row.top{align-items:flex-start;}
-  .ed-form-row.top label{padding-top:8px;}
+  .ed-form-row.top label{padding-top:9px;}
   table.ed-tbl{border-collapse:collapse;width:100%;font-size:14px;font-family:'Cordia New',Tahoma,sans-serif;font-weight:400;}
-  table.ed-tbl th{background:var(--blue-deep);color:#fff;padding:7px 8px;font-size:11px;font-weight:600;white-space:nowrap;border-right:1px solid rgba(255,255,255,.15);text-align:center;}
+  table.ed-tbl th{background:var(--ink);color:#fff;padding:8px 10px;font-size:15px;font-weight:600;white-space:nowrap;border-right:1px solid rgba(255,255,255,.08);text-align:center;}
+  table.ed-tbl th:first-child{border-radius:0;}
   table.ed-tbl td{border:1px solid var(--line);padding:4px 6px;vertical-align:middle;}
   table.ed-tbl tr:nth-child(even) td{background:var(--paper-2);}
-  .ed-tbl-input{width:100%;border:none;background:#FFFDE7;padding:4px 5px;font-family:'Cordia New',Tahoma,sans-serif;font-size:21px;font-weight:400;color:var(--ink);min-width:60px;}
+  .ed-tbl-input{width:100%;border:none;background:#FFF8E7;padding:4px 5px;font-family:'Cordia New',Tahoma,sans-serif;font-size:21px;font-weight:400;color:var(--ink);min-width:60px;border-radius:3px;transition:background .12s,outline .12s;}
   .ed-tbl-input[data-col="dp_no"]{min-width:130px;}
   .ed-tbl-input[data-col="product"]{min-width:100px;}
   .ed-tbl-input[data-col="specimen"]{min-width:40px;max-width:50px;}
-  .ed-tbl-input:focus{outline:1.5px solid #C8A000;background:#fff;}
+  .ed-tbl-input:focus{outline:2px solid #D69E2E;background:#fff;}
   .ed-tbl-lock{color:var(--ink-soft);font-size:11.5px;}
+  .ed-tbl-lock[data-col="dimension"]{font-size:20px;}
   input[type="date"].ed-tbl-input{color-scheme:light;padding:2px 4px;}
-  .ed-tbl-auto{background:#EBF5FB!important;color:var(--blue-deep);}
+  .ed-tbl-auto{background:#EBF8FF!important;color:var(--blue-deep);}
 
-  footer{margin-top:30px;text-align:center;color:var(--ink-soft);font-size:11.5px;line-height:1.8;}
-  footer code{font-family:var(--mono);background:var(--paper-2);padding:1px 5px;border-radius:3px;}
+  footer{margin-top:36px;text-align:center;color:var(--ink-soft);font-size:11.5px;line-height:1.8;}
+  footer code{font-family:var(--mono);background:var(--paper-2);padding:1px 6px;border-radius:4px;}
   .hidden{display:none!important;}
+
+  /* Toast */
+  .toast{position:fixed;bottom:28px;right:28px;padding:12px 18px;border-radius:8px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.14);z-index:9999;opacity:0;transform:translateY(10px);transition:opacity .22s,transform .22s;pointer-events:none;color:#fff;}
+  .toast.show{opacity:1;transform:translateY(0);}
+  .toast.success{background:var(--teal);}
+  .toast.error{background:var(--red);}
 </style>
 </head>
 <body>
@@ -277,16 +283,10 @@
         <span class="ed-legend-dot"></span>
         <span>ช่องสีเหลือง = แก้ไขได้ &nbsp;|&nbsp; ข้อความสีเทา = ล็อก (ข้อมูลจาก PDF)</span>
       </div>
-      <div class="ed-form-section">
-        <div class="ed-form-row top"><label>กรุณาส่ง / ที่อยู่</label><textarea class="ed-input-edit" id="ef_recipient" rows="2" placeholder="บรรทัด 1 = กรุณาส่ง, บรรทัด 2 = ที่อยู่"></textarea></div>
-        <div class="ed-form-row"><label>Project Name</label><input type="text" class="ed-input-edit" id="ef_project_name"></div>
-        <div class="ed-form-row"><label>Customer Name</label><input type="text" class="ed-input-edit" id="ef_customer_name"></div>
-        <div class="ed-form-row"><label>Cert. No</label><input type="text" class="ed-input-edit" id="ef_cert_no"></div>
-        <div class="ed-form-row"><label>(G4)</label><input type="text" class="ed-input-edit" id="ef_g4"></div>
-      </div>
-      <div id="edTableSection" style="overflow-x:auto;margin-top:8px;"></div>
+      <div id="edPagesContainer"></div>
       <div class="ed-actions">
         <button class="btn btn-ghost" id="edResetBtn">อัปโหลดใหม่</button>
+        <input type="checkbox" id="specimenDark" checked style="display:none;">
         <button class="btn btn-download" id="edExportBtn">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
           ดาวน์โหลด PDF
@@ -400,10 +400,17 @@ const QC02Parser = (function () {
    QC02 UI — Tab 1 (unchanged)
    ========================================================= */
 const DISPLAY_HEADERS=['No.','ประเภทก้อนปูน','ลูกค้า','หน่วยงาน','เลขดีพี','โรงงาน','รหัสสินค้า','เลขก้อนปูน','วันที่หล่อ','อายุ','ค่ายุบตัว (ซม.)','ขนาดก้อนปูน (มม.)','น้ำหนัก (kg)','kN (Max)','น้ำหนักกด (kN)','กำลังอัด (ksc)','เครื่องกด','ผ่าน','การแตก','หมายเหตุ'];
+const EDITABLE_KEYS=new Set(['เลขก้อนปูน','หมายเหตุ']);
 let state={file:null,records:[],issues:[],previewAll:false};
 const $=id=>document.getElementById(id);
 const dz=$('dz'),fileInput=$('fileInput'),fileChip=$('fileChip'),fileName=$('fileName'),fileMeta=$('fileMeta'),clearBtn=$('clearBtn'),convertBtn=$('convertBtn'),progWrap=$('progWrap'),progFill=$('progFill'),progTxt=$('progTxt'),quickStatus=$('quickStatus'),resultCard=$('resultCard'),statRow=$('statRow'),issuesBox=$('issuesBox'),issuesSummary=$('issuesSummary'),issuesList=$('issuesList'),downloadBtn=$('downloadBtn'),resetBtn=$('resetBtn'),previewCard=$('previewCard'),previewNote=$('previewNote'),prevTable=$('prevTable'),toggleAllBtn=$('toggleAllBtn');
 try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}catch(e){}
+prevTable.addEventListener('blur',e=>{
+  const td=e.target;if(td.tagName!=='TD'||!td.dataset.key)return;
+  const tr=td.closest('tr[data-idx]');if(!tr)return;
+  const idx=parseInt(tr.dataset.idx,10);const key=td.dataset.key;
+  if(idx>=0&&key&&state.records[idx])state.records[idx][key]=td.textContent.trim();
+},true);
 function fmtBytes(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB';}
 function setStep(n,doneUpTo){document.querySelectorAll('.step').forEach(el=>{const s=parseInt(el.dataset.step,10);el.classList.toggle('active',s===n);el.classList.toggle('done',s<n||(doneUpTo&&s<=doneUpTo));});}
 function pickFile(f){if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){alert('กรุณาเลือกไฟล์ PDF เท่านั้น');return;}state.file=f;fileName.textContent=f.name;fileMeta.textContent=fmtBytes(f.size);fileChip.classList.remove('hidden');convertBtn.disabled=false;resultCard.classList.add('hidden');previewCard.classList.add('hidden');progWrap.classList.add('hidden');quickStatus.textContent='';}
@@ -438,7 +445,7 @@ function renderPreviewTable(){
   const{records}=state;const limit=state.previewAll?records.length:Math.min(60,records.length);
   previewNote.textContent=state.previewAll?`แสดงทั้งหมด ${records.length} แถว`:`แสดง ${limit} แถวแรกจากทั้งหมด ${records.length} แถว`;
   let html='<thead><tr>'+DISPLAY_HEADERS.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>';
-  for(let i=0;i<limit;i++){const r=records[i];const isFail=r['ผ่าน']==='F'||r['การแตก']==='S';html+=`<tr class="${isFail?'fail':''}">`+QC02Parser.FIELD_KEYS.map(k=>`<td>${(r[k]??'').toString().replace(/</g,'&lt;')}</td>`).join('')+'</tr>';}
+  for(let i=0;i<limit;i++){const r=records[i];const isFail=r['ผ่าน']==='F'||r['การแตก']==='S';html+=`<tr class="${isFail?'fail':''}" data-idx="${i}">`+QC02Parser.FIELD_KEYS.map(k=>EDITABLE_KEYS.has(k)?`<td contenteditable="true" spellcheck="false" data-key="${k}" class="cell-edit">${(r[k]??'').toString().replace(/</g,'&lt;')}</td>`:`<td>${(r[k]??'').toString().replace(/</g,'&lt;')}</td>`).join('')+'</tr>';}
   html+='</tbody>';prevTable.innerHTML=html;
 }
 toggleAllBtn.addEventListener('click',()=>{state.previewAll=!state.previewAll;toggleAllBtn.textContent=state.previewAll?'แสดงเฉพาะ 60 แถวแรก':'แสดงทั้งหมด';renderPreviewTable();});
@@ -466,7 +473,8 @@ downloadBtn.addEventListener('click',async()=>{
     const buffer=await wb.xlsx.writeBuffer();const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const baseName=state.file?state.file.name.replace(/\.pdf$/i,''):'QC02_ผลทดสอบก้อนปูน';
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=baseName+'.xlsx';document.body.appendChild(a);a.click();a.remove();
-  }catch(err){console.error(err);alert('สร้างไฟล์ Excel ไม่สำเร็จ: '+err.message);}
+    showToast('ดาวน์โหลด Excel สำเร็จ!');
+  }catch(err){console.error(err);showToast('สร้างไฟล์ Excel ไม่สำเร็จ: '+err.message,'error');alert('สร้างไฟล์ Excel ไม่สำเร็จ: '+err.message);}
   finally{downloadBtn.disabled=false;downloadBtn.innerHTML=origHtml;}
 });
 
@@ -474,7 +482,7 @@ downloadBtn.addEventListener('click',async()=>{
    TAB 2 — CPAC Certificate Form Editor
    ========================================================= */
 
-let ed = { file:null, pdfBytes:null, pdfjsPage:null, W:595, H:842, displayScale:1, cells:[] };
+let ed = { file:null, pdfBytes:null, pdfjsDoc:null, pdfjsPages:[], W:595, H:842, displayScale:1, cells:[] };
 
 const edDz=$('edDz'),edFileInput=$('edFileInput'),edFileChip=$('edFileChip'),edFileName=$('edFileName'),edFileMeta=$('edFileMeta'),edClearBtn=$('edClearBtn'),edLoadBtn=$('edLoadBtn'),edStatus=$('edStatus');
 
@@ -501,9 +509,14 @@ edLoadBtn.addEventListener('click', async () => {
   try {
     ed.pdfBytes = await ed.file.arrayBuffer();
     const pdfjsDoc = await pdfjsLib.getDocument({ data: ed.pdfBytes.slice(0) }).promise;
-    ed.pdfjsPage = await pdfjsDoc.getPage(1);
-    ed.W = ed.pdfjsPage.view[2];
-    ed.H = ed.pdfjsPage.view[3];
+    ed.pdfjsDoc = pdfjsDoc;
+    ed.pdfjsPages = [];
+    edStatus.textContent = `กำลังโหลด ${pdfjsDoc.numPages} หน้า…`;
+    for (let p = 1; p <= pdfjsDoc.numPages; p++) {
+      ed.pdfjsPages.push(await pdfjsDoc.getPage(p));
+    }
+    ed.W = ed.pdfjsPages[0].view[2];
+    ed.H = ed.pdfjsPages[0].view[3];
     ed.displayScale = 1;
 
     edStatus.textContent = 'กำลังสร้างฟอร์ม…';
@@ -520,6 +533,51 @@ edLoadBtn.addEventListener('click', async () => {
     edLoadBtn.disabled = false;
   }
 });
+
+function showToast(msg, type = 'success') {
+  let el = document.getElementById('_toast');
+  if (!el) { el = document.createElement('div'); el.id = '_toast'; el.className = 'toast'; document.body.appendChild(el); }
+  el.innerHTML = (type === 'success' ? '✓ ' : '✕ ') + msg;
+  el.className = 'toast ' + type;
+  void el.offsetWidth;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function edKeyNav(e) {
+  const el = e.target;
+  const isTbl = el.classList.contains('ed-tbl-input');
+
+  if (isTbl && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    e.preventDefault();
+    const all = [...document.querySelectorAll('.ed-tbl-input')].filter(i => i.offsetParent !== null);
+    const idx = all.indexOf(el);
+    if (e.key === 'ArrowLeft' && idx > 0) {
+      all[idx - 1].focus(); all[idx - 1].select?.();
+    } else if (e.key === 'ArrowRight' && idx < all.length - 1) {
+      all[idx + 1].focus(); all[idx + 1].select?.();
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      const dps = [...new Set(all.map(i => i.dataset.dp))];
+      const dpIdx = dps.indexOf(el.dataset.dp);
+      const targetDp = dps[e.key === 'ArrowUp' ? dpIdx - 1 : dpIdx + 1];
+      if (targetDp) {
+        const target = all.find(i => i.dataset.dp === targetDp && i.dataset.col === el.dataset.col);
+        if (target) { target.focus(); target.select?.(); }
+      }
+    }
+    return;
+  }
+
+  if (e.key !== 'Enter' && e.key !== 'Tab') return;
+  if (el.tagName === 'TEXTAREA' && e.key === 'Enter' && !e.shiftKey) return;
+  if (e.key === 'Tab') return;
+  e.preventDefault();
+  const all = [...document.querySelectorAll('.ed-input-edit:not(textarea), .ed-tbl-input')].filter(i => i.offsetParent !== null);
+  const idx = all.indexOf(el);
+  const next = e.shiftKey ? all[idx - 1] : all[idx + 1];
+  if (next) { next.focus(); next.select?.(); }
+}
 
 function toHTMLDate(dmy) {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dmy||'');
@@ -547,8 +605,22 @@ function calcStress(loadVal) {
 
 async function edBuildForm() {
   ed.cells = [];
+  $('edPagesContainer').innerHTML = '';
+  for (let pageIdx = 0; pageIdx < ed.pdfjsPages.length; pageIdx++) {
+    await buildPageSection(ed.pdfjsPages[pageIdx], pageIdx);
+  }
+  document.querySelectorAll('.ed-input-edit, .ed-tbl-input').forEach(el => {
+    el.addEventListener('keydown', edKeyNav);
+  });
+}
 
-  const tc = await ed.pdfjsPage.getTextContent();
+async function buildPageSection(pdfjsPage, pageIdx) {
+  const pPfx = `p${pageIdx + 1}`;
+  const tblSecId = `edTableSection_${pPfx}`;
+  const W = pdfjsPage.view[2];
+  const H = pdfjsPage.view[3];
+
+  const tc = await pdfjsPage.getTextContent();
   const items = tc.items
     .filter(it => it.str && it.str.trim())
     .map(it => ({
@@ -560,65 +632,76 @@ async function edBuildForm() {
       s:   Math.abs(it.transform[0]) || 0
     }));
 
+  const certNoItem = items.find(it => /^[A-Z]{2,5}\d{6,}/.test(it.str));
+  const pageLabel = certNoItem ? certNoItem.str : `หน้า ${pageIdx + 1}`;
+
+  const secDiv = document.createElement('div');
+  secDiv.style.cssText = 'border:1px solid var(--line);border-radius:var(--radius);margin-bottom:20px;';
+  secDiv.innerHTML = `
+    <div style="background:var(--blue-deep);color:#fff;padding:9px 18px;font-size:12.5px;font-weight:700;letter-spacing:.3px;border-radius:var(--radius) var(--radius) 0 0;">
+      หน้า ${pageIdx + 1}${ed.pdfjsPages.length > 1 ? ' / ' + ed.pdfjsPages.length : ''} &nbsp;·&nbsp; ${pageLabel}
+    </div>
+    <div class="ed-form-section">
+      <div class="ed-form-row top"><label>กรุณาส่ง / ที่อยู่</label><textarea class="ed-input-edit" id="ef_${pPfx}_recipient" rows="2" placeholder="บรรทัด 1 = กรุณาส่ง, บรรทัด 2 = ที่อยู่"></textarea></div>
+      <div class="ed-form-row"><label>Project Name</label><input type="text" class="ed-input-edit" id="ef_${pPfx}_project_name"></div>
+      <div class="ed-form-row"><label>Customer Name</label><input type="text" class="ed-input-edit" id="ef_${pPfx}_customer_name"></div>
+      <div class="ed-form-row"><label>Cert. No</label><input type="text" class="ed-input-edit" id="ef_${pPfx}_cert_no"></div>
+      <div class="ed-form-row"><label>รหัสโรงงาน</label><input type="text" class="ed-input-edit" id="ef_${pPfx}_g4"></div>
+    </div>
+    <div id="${tblSecId}" style="overflow-x:auto;margin-top:8px;padding:0 18px 18px;"></div>
+  `;
+  $('edPagesContainer').appendChild(secDiv);
+
   const find = kw => items.find(it => it.str === kw || it.str.startsWith(kw) || it.str.includes(kw));
   const rowAt = (y, tol=3) => items.filter(it => Math.abs(it.y - y) <= tol).sort((a,b) => a.x - b.x);
 
   function addHdrCell(key, xPdf, yPdf, wPdf, hPdf, origVal, alignCenter, sPdf, extra) {
     origVal = (origVal || '').trim();
-    const el = $('ef_' + key); if (el) el.value = origVal;
-    ed.cells.push({ key, el, xPdf, yPdf, wPdf, hPdf, sPdf: sPdf || 0, origVal, alignCenter: !!alignCenter, ...(extra||{}) });
+    const el = $(`ef_${pPfx}_${key}`);
+    if (el) el.value = origVal;
+    ed.cells.push({ key:`${pPfx}_${key}`, el, xPdf, yPdf, wPdf, hPdf, sPdf: sPdf || 0, origVal, alignCenter: !!alignCenter, _pageIdx: pageIdx, ...(extra||{}) });
   }
 
   // ── HEADER FIELDS ──────────────────────────────────────────────
 
   const recipLabel = find('กรุณาส่ง');
   if (recipLabel) {
-    const valItems = rowAt(recipLabel.y).filter(it => it.x > recipLabel.x + recipLabel.w + 1 && it.x < ed.W * 0.56);
+    const valItems = rowAt(recipLabel.y).filter(it => it.x > recipLabel.x + recipLabel.w + 1 && it.x < W * 0.56);
     const recipTxt = valItems.map(it => it.str).join('').trim();
     const xPdf = valItems.length ? valItems[0].x : recipLabel.x + recipLabel.w + 4;
-
-    // right edge of a text item (use measured width; fall back to char-width estimate)
     const txtRight = it => it.x + (it.w > 1 ? it.w : it.str.length * 5.5);
-
     let addrTxt = '', lineSpacingPdf = 0, addrRight = xPdf + 40;
-    const addrCandidates = items.filter(it => it.y < recipLabel.y - 4 && it.y > recipLabel.y - 30 && it.x < ed.W * 0.56);
+    const addrCandidates = items.filter(it => it.y < recipLabel.y - 4 && it.y > recipLabel.y - 30 && it.x < W * 0.56);
     if (addrCandidates.length) {
       const ay = addrCandidates.sort((a,b) => b.y - a.y)[0].y;
-      const addrRow = rowAt(ay, 3).filter(it => it.x < ed.W * 0.56);
+      const addrRow = rowAt(ay, 3).filter(it => it.x < W * 0.56);
       addrTxt = addrRow.map(it => it.str).join('').trim();
       lineSpacingPdf = recipLabel.y - ay;
       if (addrRow.length) addrRight = Math.max(...addrRow.map(txtRight));
     }
     const recipRight = valItems.length ? Math.max(...valItems.map(txtRight)) : xPdf + 40;
-    // wPdf = actual original text extent, not a fixed page-width fraction
     const wPdf = Math.max(recipRight, addrRight) - xPdf + 6;
-
     const mergedVal = addrTxt ? (recipTxt + '\n' + addrTxt) : recipTxt;
-    const el = $('ef_recipient'); if (el) el.value = mergedVal;
+    const el = $(`ef_${pPfx}_recipient`); if (el) el.value = mergedVal;
     const addrStartX = addrCandidates.length ? Math.min(...addrCandidates.map(it => it.x)) : xPdf;
     const eraseXPdf = Math.min(xPdf, addrStartX);
-    ed.cells.push({ key:'recipient', el, xPdf, yPdf: recipLabel.y, wPdf, hPdf: recipLabel.h, sPdf: recipLabel.s || 0, lineSpacingPdf, eraseXPdf, origVal: mergedVal, alignCenter: false });
+    ed.cells.push({ key:`${pPfx}_recipient`, el, xPdf, yPdf: recipLabel.y, wPdf, hPdf: recipLabel.h, sPdf: recipLabel.s || 0, lineSpacingPdf, eraseXPdf, origVal: mergedVal, alignCenter: false, _pageIdx: pageIdx });
   }
 
-  // Stop at 50% of page width — "CPAC KABINBURI LABORATORY" sits at ~55%+ on the same row
   for (const [kw, key] of [['Project Name','project_name'],['Customer Name','customer_name']]) {
     const lbl = find(kw);
     if (!lbl) continue;
-    const valItems = rowAt(lbl.y).filter(it => it.x > lbl.x + lbl.w + 1 && it.x < ed.W * 0.50);
+    const valItems = rowAt(lbl.y).filter(it => it.x > lbl.x + lbl.w + 1 && it.x < W * 0.50);
     let txt = valItems.map(it => it.str).join(' ').trim();
     let sx;
     if (valItems.length) {
       sx = valItems[0].x;
     } else {
-      // label item may have extra trailing width — retry with looser x filter
-      const looseItems = rowAt(lbl.y).filter(it =>
-        it !== lbl && it.x > lbl.x + 5 && it.x < ed.W * 0.50
-      );
+      const looseItems = rowAt(lbl.y).filter(it => it !== lbl && it.x > lbl.x + 5 && it.x < W * 0.50);
       if (looseItems.length) {
         txt = looseItems.map(it => it.str).join(' ').trim();
         sx = looseItems[0].x;
       } else if (lbl.str.length > kw.length) {
-        // label and value merged in same PDF text item
         txt = lbl.str.slice(kw.length).replace(/^[\s:：]+/, '').trim();
         const prefixLen = lbl.str.length - txt.length;
         sx = lbl.x + (prefixLen / lbl.str.length) * lbl.w;
@@ -626,14 +709,13 @@ async function edBuildForm() {
         sx = lbl.x + lbl.w + 4;
       }
     }
-    const extraProps = key === 'customer_name' ? { eraseXShift: 20, textXShift: 22, eraseWFixed: 500, eraseTopExt: 10 } : {};
-    addHdrCell(key, sx, lbl.y, ed.W * 0.50 - sx, lbl.h, txt, false, lbl.s, extraProps);
+    const extraProps = key === 'customer_name' ? { eraseXShift: 20, textXShift: 22, eraseWPdf: W * 0.55 - sx, eraseTopExt: 10 } : {};
+    addHdrCell(key, sx, lbl.y, W * 0.50 - sx, lbl.h, txt, false, lbl.s, extraProps);
   }
-  // Ensure customer_name cell always exists even if label not found in PDF
-  if (!ed.cells.some(c => c.key === 'customer_name')) {
-    const pnCell = ed.cells.find(c => c.key === 'project_name');
+  if (!ed.cells.some(c => c.key === `${pPfx}_customer_name`)) {
+    const pnCell = ed.cells.find(c => c.key === `${pPfx}_project_name`);
     const fbX = pnCell ? pnCell.xPdf : 120;
-    const fbY = pnCell ? pnCell.yPdf - 14 : ed.H * 0.82;
+    const fbY = pnCell ? pnCell.yPdf - 14 : H * 0.82;
     const fbW = pnCell ? pnCell.wPdf : 200;
     addHdrCell('customer_name', fbX, fbY, fbW, pnCell ? pnCell.hPdf : 10, '', false, pnCell ? pnCell.sPdf : 0);
   }
@@ -644,13 +726,13 @@ async function edBuildForm() {
       it.x > certLabel.x + certLabel.w + 1 && /^[A-Z]{2,5}\d+/.test(it.str)
     );
     if (certValItem) {
-      addHdrCell('cert_no', certValItem.x, certValItem.y, certValItem.w + 25, certValItem.h, certValItem.str, false, certValItem.s);
+      addHdrCell('cert_no', certValItem.x, certValItem.y, certValItem.w + 25, certValItem.h, certValItem.str, false, certValItem.s, { eraseXShift: -3 });
     } else {
       const m = /([A-Z]{2,5}\d{6,})/.exec(certLabel.str);
       if (m) {
         const lcw = certLabel.w / certLabel.str.length;
         const numX = certLabel.x + certLabel.str.indexOf(m[1]) * lcw;
-        addHdrCell('cert_no', numX, certLabel.y, m[1].length * lcw + 20, certLabel.h, m[1], false, certLabel.s);
+        addHdrCell('cert_no', numX, certLabel.y, m[1].length * lcw + 20, certLabel.h, m[1], false, certLabel.s, { eraseXShift: -3 });
       }
     }
   }
@@ -678,17 +760,15 @@ async function edBuildForm() {
     { key:'load',      edit:true,  center:true,  kw:['Load'],                                   label:'Load'            },
     { key:'stress',    edit:true,  center:true,  kw:['Cylinder Stress','Cylinder'],             label:'Cylinder Stress' },
     { key:'status',    edit:false, center:true,  kw:['Status'],                                 label:'Status'          },
-    { key:'remark',    edit:false, center:false, kw:['Remark/Reference','Remark'],              label:'Remark'          },
+    { key:'remark',    edit:true,  center:false, kw:['Remark/Reference','Remark'],              label:'Remark'          },
   ];
 
-  const TABLE_Y_MIN = ed.H * 0.35;
-  const colX = {};
+  const TABLE_Y_MIN = H * 0.35;
+  const colX = {}, colHdrW = {};
   for (const col of COL_DEFS) {
     for (const kw of col.kw) {
-      const found = items.find(it =>
-        it.y > TABLE_Y_MIN && (it.str.trim() === kw || it.str.trim().startsWith(kw))
-      );
-      if (found) { colX[col.key] = found.x; break; }
+      const found = items.find(it => it.y > TABLE_Y_MIN && (it.str.trim() === kw || it.str.trim().startsWith(kw)));
+      if (found) { colX[col.key] = found.x; colHdrW[col.key] = found.w || 0; break; }
     }
   }
 
@@ -700,29 +780,42 @@ async function edBuildForm() {
   const colBounds = {};
   sortedCols.forEach((col, i) => {
     const xStart = col.xVal - 2;
-    const xEnd   = i + 1 < sortedCols.length ? sortedCols[i+1].xVal - 2 : ed.W - 8;
+    const xEnd   = i + 1 < sortedCols.length ? sortedCols[i+1].xVal - 2 : W - 8;
     colBounds[col.key] = { xStart, xEnd, edit: col.edit, center: col.center };
   });
 
   const dpColHeader = items.find(it => it.y > TABLE_Y_MIN && (it.str.trim() === 'D/P No.' || it.str.trim().startsWith('D/P')));
-  const tableHeaderY = dpColHeader ? dpColHeader.y : ed.H * 0.65;
-  const footerY = ed.H * 0.22;
+  const tableHeaderY = dpColHeader ? dpColHeader.y : H * 0.65;
+  const footerY = H * 0.22;
 
   const dpItems = items
     .filter(it => /^\d{9,13}$/.test(it.str) && it.y < tableHeaderY - 5 && it.y > footerY)
     .sort((a,b) => b.y - a.y);
 
-  // Calibrate dp_no column start using the actual data x positions (header may be offset)
   if (dpItems.length > 0 && colBounds['dp_no']) {
     const minDpX = Math.min(...dpItems.map(it => it.x));
     colBounds['dp_no'].xStart = Math.min(colBounds['dp_no'].xStart, minDpX - 2);
   }
 
-  // Build table HTML
-  const tableSection = $('edTableSection');
   let html = '<table class="ed-tbl"><thead><tr><th>#</th>';
   for (const col of sortedCols) html += `<th>${col.label}</th>`;
   html += '</tr></thead><tbody>';
+
+  const COL_EXTRA = {
+    dp_no:     { eraseXShift:  0, eraseWExt:  3, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    specimen:  { eraseXShift: -10, eraseWExt:  0, eraseWTrim:  80, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    dimension: { eraseXShift:  10, eraseWExt:  0, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    product:   { eraseXShift:  5, eraseWExt:  5, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    slump:     { eraseXShift:  0, eraseWExt:  0, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    cast_date: { eraseXShift:  0, eraseWExt:  0, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    test_date: { eraseXShift:  0, eraseWExt:  0, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    age:       { eraseXShift:  0, eraseWExt:  0, eraseWTrim:  50, eraseTopExt: 0, eraseBotExt: 0, textXShift: -100 },
+    weight:    { eraseXShift:  0, eraseWExt:  0, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    load:      { eraseXShift:  0, eraseWExt:  0, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    stress:    { eraseXShift:  0, eraseWExt:  0, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    status:    { eraseXShift:  0, eraseWExt:  0, eraseWTrim:  0, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+    remark:    { eraseXShift:  -29, eraseWExt:  0, eraseWTrim:  50, eraseTopExt: 0, eraseBotExt: 0, textXShift: 0 },
+  };
 
   const pendingCells = [];
 
@@ -736,12 +829,14 @@ async function edBuildForm() {
       const rItems = items.filter(it => Math.abs(it.y - rY) <= tol).sort((a,b) => a.x - b.x);
       html += `<tr><td class="ed-tbl-lock" style="text-align:center;">${idx + 1}</td>`;
 
-      // ── Format-anchored extraction (no fixed x-boundaries) ──────
-      // Product code anchor — defines left boundary of numeric-only zone
-      const prodIt = rItems.find(it => /^\d{2}[A-Z]\d/.test(it.str));
+      let prodIt = rItems.find(it => /^\d{1,4}[A-Z][\dA-Z]{2,}/.test(it.str));
+      if (!prodIt && colBounds['product']) {
+        const pb = colBounds['product'];
+        const cands = rItems.filter(it => it.x >= pb.xStart && it.x < pb.xEnd && it !== dpItem);
+        if (cands.length) prodIt = cands[0];
+      }
       const afterProdX = prodIt ? prodIt.x + (prodIt.w || 0) : 0;
 
-      // Dates: DD/MM/YYYY — reconstruct if split across adjacent items
       const dateRaw = [];
       for (let k = 0; k < rItems.length; k++) {
         const s = rItems[k].str;
@@ -756,7 +851,6 @@ async function edBuildForm() {
       const dts = dateRaw.sort((a,b) => a.x - b.x);
       const dateXset = new Set(dateRaw.map(d => d.x));
 
-      // Dimension: N×M from adjacent "NUM x NUM" triplet, or single item
       const dimUsed = new Set();
       let dimStr = '';
       for (let k = 1; k < rItems.length - 1; k++) {
@@ -768,12 +862,11 @@ async function edBuildForm() {
       }
       if (!dimStr) {
         for (const it of rItems) {
-          const m = it.str.replace(/\s/g,'').match(/^(\d{2,3})[xX×](\d{2,3})$/);
-          if (m) { dimStr = m[1] + '×' + m[2]; dimUsed.add(it.x); break; }
+          const dm = it.str.replace(/\s/g,'').match(/^(\d{2,3})[xX×](\d{2,3})$/);
+          if (dm) { dimStr = dm[1] + '×' + dm[2]; dimUsed.add(it.x); break; }
         }
       }
 
-      // Numeric items strictly after product code (exclude dimension nums & dates)
       const numIt = rItems.filter(it =>
         /^\d+\.?\d*$/.test(it.str) && it !== dpItem && it !== prodIt &&
         !dateXset.has(it.x) && !dimUsed.has(it.x) && it.x > afterProdX
@@ -782,10 +875,8 @@ async function edBuildForm() {
       const bigInts = numIt.filter(it => !it.str.includes('.') && parseInt(it.str,10) >= 100);
       const smInts  = numIt.filter(it => !it.str.includes('.') && parseInt(it.str,10) < 100);
 
-      // Status P/F: right of product code
       const statusIt = rItems.find(it => /^[PF]$/.test(it.str) && it.x > afterProdX);
 
-      // Specimen: non-numeric items between dp_no and (product or dimension), excluding already-used
       const rightBound = prodIt?.x ?? (rItems.find(it => dimUsed.has(it.x))?.x ?? Infinity);
       const specParts = rItems.filter(it =>
         it !== dpItem && it !== prodIt && it !== statusIt &&
@@ -793,7 +884,6 @@ async function edBuildForm() {
         it.x > dpItem.x + (dpItem.w || 0) + 1 && it.x < rightBound
       );
 
-      // Row value map: str + original PDF item position for export painting
       const rv = {
         dp_no:     { str: dpItem.str,                 x: dpItem.x,    w: dpItem.w   || dpItem.str.length * 5.5 },
         specimen:  { str: specParts.map(it=>it.str).join(' ').trim(), x: specParts[0]?.x, w: null },
@@ -809,12 +899,13 @@ async function edBuildForm() {
         status:    { str: statusIt?.str || '',        x: statusIt?.x,  w: statusIt?.w },
         remark:    { str: '',                         x: null,         w: null },
       };
-      // Remark: x-bound fallback (free text, no reliable pattern)
       if (colBounds['remark']) {
         const b = colBounds['remark'];
         const rem = rItems.filter(it => it.x >= b.xStart && it.x < b.xEnd && it !== statusIt);
         rv.remark = { str: rem.map(it=>it.str).join(' ').trim(), x: b.xStart + 1, w: b.xEnd - b.xStart - 2 };
       }
+
+      const dpKey = `${pPfx}_${dpItem.str}_r${idx}`;
 
       for (const col of sortedCols) {
         const b = colBounds[col.key];
@@ -823,24 +914,28 @@ async function edBuildForm() {
         const txt = val.str;
         const safe = txt.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
         if (col.edit) {
-          const cellKey = `r_${dpItem.str}_${col.key}`;
+          const cellKey = `r_${dpKey}_${col.key}`;
           const iid = 'ef_' + cellKey;
           const isDateCol = col.key === 'cast_date' || col.key === 'test_date';
           const isAutoCol = col.key === 'stress';
           const inputType = isDateCol ? 'date' : 'text';
           const displayVal = isDateCol ? toHTMLDate(txt) : safe;
           const extraClass = isAutoCol ? ' ed-tbl-auto' : '';
-          html += `<td><input type="${inputType}" class="ed-tbl-input${extraClass}" id="${iid}" value="${displayVal}" data-dp="${dpItem.str}" data-col="${col.key}"></td>`;
-          // Use actual item x/w for export; fall back to column bounds
-          const xPdf = val.x ?? (b.xStart + 1);
-          const wPdf = val.w != null ? val.w + 1 : (b.xEnd - b.xStart - 2);
+          html += `<td><input type="${inputType}" class="ed-tbl-input${extraClass}" id="${iid}" value="${displayVal}" data-dp="${dpKey}" data-col="${col.key}"></td>`;
+          const xPdf = (col.key === 'age') ? b.xStart : (val.x ?? (b.xStart + 1));
+          const wPdf = (col.key === 'age') ? (b.xEnd - b.xStart) : (val.w != null ? val.w + 1 : Math.max(0, b.xEnd - xPdf - 2));
           const isBE = isDateCol && parseInt((txt.split('/')[2])||'0') > 2500;
-          const colExtra = (col.key === 'dp_no' || col.key === 'product') ? { eraseWExt: 11 } : {};
-          const cellObj = { key: cellKey, el: null, xPdf, yPdf: rY, wPdf, hPdf: dpItem.h, sPdf: dpItem.s || 0, origVal: txt, alignCenter: !!col.center, isDate: isDateCol, isBE, ...colExtra };
+          const colExtra = COL_EXTRA[col.key] ?? {};
+          const centerXPdf = (col.key === 'age')
+            ? (val.x != null
+                ? val.x + (val.w || 0) / 2
+                : (colX['age'] ?? b.xStart) + (colHdrW['age'] || 0) / 2)
+            : undefined;
+          const cellObj = { key: cellKey, el: null, xPdf, yPdf: rY, wPdf, hPdf: dpItem.h, sPdf: dpItem.s || 0, origVal: txt, alignCenter: !!col.center, isDate: isDateCol, isBE, _pageIdx: pageIdx, ...colExtra, ...(centerXPdf != null ? { centerXPdf } : {}) };
           ed.cells.push(cellObj);
           pendingCells.push({ cellObj, iid });
         } else {
-          html += `<td class="ed-tbl-lock">${safe || '—'}</td>`;
+          html += `<td class="ed-tbl-lock" data-col="${col.key}">${safe || '—'}</td>`;
         }
       }
       html += '</tr>';
@@ -850,14 +945,14 @@ async function edBuildForm() {
   }
 
   html += '</tbody></table>';
-  tableSection.innerHTML = html;
+  document.getElementById(tblSecId).innerHTML = html;
 
   for (const { cellObj, iid } of pendingCells) {
     cellObj.el = document.getElementById(iid);
   }
 
-  // Auto Age: คำนวณวันเมื่อ cast_date หรือ test_date เปลี่ยน
-  document.querySelectorAll('.ed-tbl-input[data-col="cast_date"],.ed-tbl-input[data-col="test_date"]')
+  // Auto Age
+  document.querySelectorAll(`.ed-tbl-input[data-col="cast_date"][data-dp^="${pPfx}_"],.ed-tbl-input[data-col="test_date"][data-dp^="${pPfx}_"]`)
     .forEach(el => el.addEventListener('change', () => {
       const dp = el.dataset.dp;
       const cEl = document.querySelector(`.ed-tbl-input[data-dp="${dp}"][data-col="cast_date"]`);
@@ -866,15 +961,15 @@ async function edBuildForm() {
       if (cEl && tEl && aEl) aEl.value = calcAge(cEl, tEl);
     }));
 
-  // Auto Stress: คำนวณ (load/17.66)*10.19 เมื่อ load เปลี่ยน
-  document.querySelectorAll('.ed-tbl-input[data-col="load"]')
+  // Auto Stress
+  document.querySelectorAll(`.ed-tbl-input[data-col="load"][data-dp^="${pPfx}_"]`)
     .forEach(el => el.addEventListener('input', () => {
       const sEl = document.querySelector(`.ed-tbl-input[data-dp="${el.dataset.dp}"][data-col="stress"]`);
       if (sEl) sEl.value = calcStress(el.value);
     }));
 
-  // Initial: คำนวณ stress สำหรับแถวที่ stress ว่างแต่มี load
-  document.querySelectorAll('.ed-tbl-input[data-col="load"]').forEach(el => {
+  // Initial stress
+  document.querySelectorAll(`.ed-tbl-input[data-col="load"][data-dp^="${pPfx}_"]`).forEach(el => {
     const sEl = document.querySelector(`.ed-tbl-input[data-dp="${el.dataset.dp}"][data-col="stress"]`);
     if (sEl && el.value && !sEl.value) sEl.value = calcStress(el.value);
   });
@@ -891,124 +986,124 @@ async function edExport() {
 
   try {
     if (typeof PDFLib === 'undefined') throw new Error('โหลด pdf-lib ไม่สำเร็จ');
-
-    // Render original PDF at 3× for quality
-    const exportDpr = 3;
-    const expVp = ed.pdfjsPage.getViewport({ scale: ed.displayScale * exportDpr });
-    const expCanvas = document.createElement('canvas');
-    expCanvas.width  = expVp.width;
-    expCanvas.height = expVp.height;
-    const expCtx = expCanvas.getContext('2d');
-    await ed.pdfjsPage.render({ canvasContext: expCtx, viewport: expVp }).promise;
-
-    const fac = ed.displayScale * exportDpr;
-    const H   = ed.H;
-
-    // Explicitly load Cordia New before drawing to canvas
     await document.fonts.load('400 16px "Cordia New"').catch(() => {});
-
-    // Paint white box + new text over every changed cell
-    for (const cell of ed.cells) {
-      if (!cell.el) continue;
-      const newVal = cell.isDate ? fromHTMLDate(cell.el.value, cell.isBE) : cell.el.value;
-      if (newVal === cell.origVal) continue;
-
-      const cx = cell.xPdf * fac;
-      const ch = cell.hPdf * fac;
-      const cw = cell.wPdf * fac;
-      const bh = ch * 1.0;
-      const fs = (cell.sPdf > 0 ? cell.sPdf : cell.hPdf * 0.8) * fac * 0.70125 * 1.5;
-      expCtx.font = `${fs}px 'Cordia New',Tahoma,Arial`;
-
-      const eraseStartX = (cell.eraseXPdf ?? cell.xPdf) * fac;
-      const eraseWidth  = (cell.xPdf + cell.wPdf) * fac - eraseStartX + 2;
-
-      // Helper: paint one row of text (white fill handled separately for multi-line)
-      // lineEraseX: left edge of clip region for this line; skipFill: skip white rect (already drawn)
-      const isTableCell = cell.key.startsWith('r_');
-      const paintRow = (text, rowCy, align, lineEraseX, skipFill) => {
-        const ex = lineEraseX ?? cx;
-        const clipX  = Math.min(ex, cx - 4 * fac) - 1 + (cell.eraseXShift || 0);
-        const ew     = (cell.xPdf + cell.wPdf) * fac - clipX + (cell.eraseWExt || 0);
-        const eraseW = cell.eraseWFixed != null
-          ? cell.eraseWFixed
-          : (cell.xPdf + (cell.eraseWPdf ?? cell.wPdf)) * fac - clipX - (cell.eraseWTrim || 0) + (cell.eraseWExt || 0);
-        const vPad = isTableCell ? 0 : 2;
-        const hPad = isTableCell ? 0 : 4;
-        const extraTop = cell.eraseTopExt || 0;
-        expCtx.save();
-        if (!skipFill) {
-          expCtx.fillStyle = '#ffffff';
-          expCtx.fillRect(clipX, rowCy - vPad - extraTop, eraseW, bh + hPad + extraTop);
-        }
-        expCtx.beginPath();
-        expCtx.rect(clipX, rowCy - vPad, ew, bh + hPad);
-        expCtx.clip();
-        expCtx.fillStyle = '#000000';
-        expCtx.textBaseline = 'middle';
-        const xShift = isTableCell ? fac : 0;
-        if (align === 'center') {
-          expCtx.textAlign = 'center';
-          expCtx.fillText(text, cx + cw / 2 - 2 * fac + xShift, rowCy + bh / 2);
-        } else {
-          expCtx.textAlign = 'left';
-          expCtx.fillText(text, cx + 2 - 2 * fac + xShift + (cell.textXShift || 0), rowCy + bh / 2);
-        }
-        expCtx.restore();
-      };
-
-      if (cell.lineSpacingPdf) {
-        // Word-wrap each textarea paragraph, then assign chunks to PDF row positions
-        const chunks = [];
-        for (const para of newVal.split('\n')) {
-          const words = para.split(/\s+/).filter(Boolean);
-          if (!words.length) { chunks.push(''); continue; }
-          let line = '';
-          for (const w of words) {
-            const test = line ? line + ' ' + w : w;
-            if (line && expCtx.measureText(test).width > cw - 4) { chunks.push(line); line = w; }
-            else line = test;
-          }
-          if (line) chunks.push(line);
-        }
-        // Draw white rectangles covering all lines at once (no gaps between lines)
-        if (chunks.length > 0) {
-          const firstCy  = (H - cell.yPdf) * fac - ch * 0.7;
-          const lastCy   = (H - (cell.yPdf - (chunks.length - 1) * cell.lineSpacingPdf)) * fac - ch * 0.7;
-          const rightEdge = (cell.xPdf + cell.wPdf) * fac;
-          const topPad    = 10;
-          const totalH    = lastCy + bh + 4 - (firstCy - topPad);
-          expCtx.fillStyle = '#ffffff';
-          // Main rect: starts 4 PDF units left of cx to not clip new text — preserves กรุณาส่ง label
-          expCtx.fillRect(cx - 4 * fac - 1, firstCy - topPad, rightEdge - cx + 4 * fac + 2, totalH);
-          // Extra rect: extend left for line 2+ to erase old address text left of cx
-          if (chunks.length > 1 && eraseStartX < cx) {
-            const secondCy = (H - (cell.yPdf - cell.lineSpacingPdf)) * fac - ch * 0.7;
-            expCtx.fillRect(eraseStartX - 1, secondCy - 3, cx - eraseStartX + 2, lastCy + bh + 3 - (secondCy - 3));
-          }
-        }
-        chunks.forEach((chunk, i) => {
-          const rowCy = (H - (cell.yPdf - i * cell.lineSpacingPdf)) * fac - ch * 0.7;
-          paintRow(chunk, rowCy, 'left', i === 0 ? cx : eraseStartX, true);
-        });
-      } else {
-        const cy = (H - cell.yPdf) * fac - ch * 0.7;
-        paintRow(newVal, cy, cell.alignCenter ? 'center' : 'left');
-      }
-    }
-
-    // Canvas → JPEG → pdf-lib PDF
-    const jpegDataUrl = expCanvas.toDataURL('image/jpeg', 0.95);
-    const b64 = jpegDataUrl.split(',')[1];
-    const bin = atob(b64);
-    const jpegBytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
 
     const { PDFDocument } = PDFLib;
     const newDoc = await PDFDocument.create();
-    const jpgImg = await newDoc.embedJpg(jpegBytes);
-    const page   = newDoc.addPage([ed.W, ed.H]);
-    page.drawImage(jpgImg, { x: 0, y: 0, width: ed.W, height: ed.H });
+    const exportDpr = 3;
+    const fac = ed.displayScale * exportDpr;
+
+    for (let pageIdx = 0; pageIdx < ed.pdfjsPages.length; pageIdx++) {
+      const pdfjsPage = ed.pdfjsPages[pageIdx];
+      const W = pdfjsPage.view[2];
+      const H = pdfjsPage.view[3];
+      const pageCells = ed.cells.filter(c => c._pageIdx === pageIdx);
+
+      btn.innerHTML = `กำลังสร้าง PDF… (หน้า ${pageIdx + 1}/${ed.pdfjsPages.length})`;
+
+      const expVp = pdfjsPage.getViewport({ scale: ed.displayScale * exportDpr });
+      const expCanvas = document.createElement('canvas');
+      expCanvas.width  = expVp.width;
+      expCanvas.height = expVp.height;
+      const expCtx = expCanvas.getContext('2d');
+      await pdfjsPage.render({ canvasContext: expCtx, viewport: expVp }).promise;
+
+      for (const cell of pageCells) {
+        if (!cell.el) continue;
+        const newVal = cell.isDate ? fromHTMLDate(cell.el.value, cell.isBE) : cell.el.value;
+        if (newVal === cell.origVal) continue;
+
+        const cx = cell.xPdf * fac;
+        const ch = cell.hPdf * fac;
+        const cw = cell.wPdf * fac;
+        const bh = ch * 1.0;
+        const fs = (cell.sPdf > 0 ? cell.sPdf : cell.hPdf * 0.8) * fac * 0.7 * 1.45;
+        expCtx.font = `${fs}px 'Cordia New',Tahoma,Arial`;
+
+        const eraseStartX = (cell.eraseXPdf ?? cell.xPdf) * fac;
+        const isTableCell = cell.key.startsWith('r_');
+        const specimenDarkOn = $('specimenDark')?.checked ?? true;
+        const fillColor = specimenDarkOn ? (cell.eraseColor ?? '#ffffff') : '#ffffff';
+        const inkColor  = specimenDarkOn ? (cell.textColor  ?? '#000000') : '#000000';
+
+        const paintRow = (text, rowCy, align, lineEraseX, skipFill) => {
+          const ex = lineEraseX ?? cx;
+          const clipX  = Math.min(ex, cx - 4 * fac) - 1 + (cell.eraseXShift || 0);
+          const ew     = (cell.xPdf + cell.wPdf) * fac - clipX + (cell.eraseWExt || 0);
+          const eraseW = cell.eraseWFixed != null
+            ? cell.eraseWFixed
+            : (cell.xPdf + (cell.eraseWPdf ?? cell.wPdf)) * fac - clipX - (cell.eraseWTrim || 0) + (cell.eraseWExt || 0);
+          const vPad = isTableCell ? 0 : 2;
+          const hPad = isTableCell ? 0 : 4;
+          const extraTop = cell.eraseTopExt || 0;
+          const extraBot = cell.eraseBotExt || 0;
+          expCtx.save();
+          if (!skipFill) {
+            expCtx.fillStyle = fillColor;
+            expCtx.fillRect(clipX, rowCy - vPad - extraTop, eraseW, bh + hPad + extraTop + extraBot);
+          }
+          expCtx.beginPath();
+          expCtx.rect(clipX, rowCy - vPad, ew, bh + hPad);
+          expCtx.clip();
+          expCtx.fillStyle = inkColor;
+          expCtx.textBaseline = 'middle';
+          const xShift = isTableCell ? fac : 0;
+          if (align === 'center') {
+            expCtx.textAlign = 'center';
+            const drawX = cell.centerXPdf != null ? cell.centerXPdf * fac : (cx + cw / 2 - 2 * fac + xShift);
+            expCtx.fillText(text, drawX, rowCy + bh / 2);
+          } else {
+            expCtx.textAlign = 'left';
+            expCtx.fillText(text, cx + 2 - 2 * fac + xShift + (cell.textXShift || 0), rowCy + bh / 2);
+          }
+          expCtx.restore();
+        };
+
+        if (cell.lineSpacingPdf) {
+          const chunks = [];
+          for (const para of newVal.split('\n')) {
+            const words = para.split(/\s+/).filter(Boolean);
+            if (!words.length) { chunks.push(''); continue; }
+            let line = '';
+            for (const w of words) {
+              const test = line ? line + ' ' + w : w;
+              if (line && expCtx.measureText(test).width > cw - 4) { chunks.push(line); line = w; }
+              else line = test;
+            }
+            if (line) chunks.push(line);
+          }
+          if (chunks.length > 0) {
+            const firstCy  = (H - cell.yPdf) * fac - ch * 0.7;
+            const lastCy   = (H - (cell.yPdf - (chunks.length - 1) * cell.lineSpacingPdf)) * fac - ch * 0.7;
+            const rightEdge = (cell.xPdf + cell.wPdf) * fac;
+            const topPad    = 10;
+            const totalH    = lastCy + bh + 4 - (firstCy - topPad);
+            expCtx.fillStyle = '#ffffff';
+            expCtx.fillRect(cx - 4 * fac - 1, firstCy - topPad, rightEdge - cx + 4 * fac + 2, totalH);
+            if (chunks.length > 1 && eraseStartX < cx) {
+              const secondCy = (H - (cell.yPdf - cell.lineSpacingPdf)) * fac - ch * 0.7;
+              expCtx.fillRect(eraseStartX - 1, secondCy - 3, cx - eraseStartX + 2, lastCy + bh + 3 - (secondCy - 3));
+            }
+          }
+          chunks.forEach((chunk, i) => {
+            const rowCy = (H - (cell.yPdf - i * cell.lineSpacingPdf)) * fac - ch * 0.7;
+            paintRow(chunk, rowCy, 'left', i === 0 ? cx : eraseStartX, true);
+          });
+        } else {
+          const cy = (H - cell.yPdf) * fac - ch * 0.7;
+          paintRow(newVal, cy, cell.alignCenter ? 'center' : 'left');
+        }
+      }
+
+      const jpegDataUrl = expCanvas.toDataURL('image/jpeg', 0.95);
+      const b64 = jpegDataUrl.split(',')[1];
+      const bin = atob(b64);
+      const jpegBytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
+      const jpgImg = await newDoc.embedJpg(jpegBytes);
+      const pdfPage = newDoc.addPage([W, H]);
+      pdfPage.drawImage(jpgImg, { x: 0, y: 0, width: W, height: H });
+    }
 
     const pdfBytes = await newDoc.save();
     const blob = new Blob([pdfBytes], { type: 'application/pdf' });
@@ -1017,10 +1112,11 @@ async function edExport() {
     a.href = URL.createObjectURL(blob);
     a.download = baseName + '_แก้ไขแล้ว.pdf';
     document.body.appendChild(a); a.click(); a.remove();
+    showToast(`Export PDF สำเร็จ! (${ed.pdfjsPages.length} หน้า)`);
 
   } catch (err) {
     console.error(err);
-    alert('สร้าง PDF ไม่สำเร็จ: ' + err.message);
+    showToast('สร้าง PDF ไม่สำเร็จ: ' + err.message, 'error');
   } finally {
     btn.disabled  = false;
     btn.innerHTML = origHTML;
@@ -1029,12 +1125,10 @@ async function edExport() {
 
 /* ── Reset editor ─────────────────────────────────────────── */
 $('edResetBtn').addEventListener('click', () => {
-  ed = { file:null, pdfBytes:null, pdfjsPage:null, W:595, H:842, displayScale:1, cells:[] };
+  ed = { file:null, pdfBytes:null, pdfjsDoc:null, pdfjsPages:[], W:595, H:842, displayScale:1, cells:[] };
   edFileInput.value = ''; edFileChip.classList.add('hidden'); edLoadBtn.disabled = true; edStatus.textContent = '';
   $('edEditorCard').classList.add('hidden');
-  ['ef_recipient','ef_project_name','ef_customer_name','ef_cert_no','ef_g4']
-    .forEach(id => { const el = $(id); if (el) el.value = ''; });
-  $('edTableSection').innerHTML = '';
+  $('edPagesContainer').innerHTML = '';
 });
 </script>
 </body>
